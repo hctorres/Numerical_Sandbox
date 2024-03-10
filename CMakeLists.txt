@@ -5,6 +5,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 #set(CMAKE_CXX_COMPILER mpicxx)
 
+add_subdirectory(utils)
+
 find_package(GTest REQUIRED)
 
 enable_testing()
