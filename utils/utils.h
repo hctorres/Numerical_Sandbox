@@ -8,6 +8,7 @@ namespace numerical_sandbox {
 
 template<typename T>
 std::vector<T> linspace(T start, T stop, std::size_t num) {
+    // TODO: Relace with exceptions and then add a test to make sure the exectpions are thown when they should be.
     assert(start<stop);
     assert(num>1); 
 
