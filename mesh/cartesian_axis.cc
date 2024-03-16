@@ -10,3 +10,6 @@ std::size_t CartesianAxis::NVerts(void) {
     return verts_.size();
 }
 
+std::size_t CartesianAxis::NCells(void) {
+    return NVerts()-1;
+}

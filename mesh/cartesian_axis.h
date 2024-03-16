@@ -9,6 +9,8 @@ public:
 
     std::size_t NVerts(void);
 
+    std::size_t NCells(void);
+
 private:
   std::vector<double> verts_;
 
