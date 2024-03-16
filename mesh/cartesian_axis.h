@@ -5,9 +5,9 @@ namespace numerical_sandbox {
 
 class CartesianAxis {
 public:
-    CartesianAxis(std::vector<double> verts) : verts_(verts) {
+    CartesianAxis(std::vector<double> verts);
 
-    }
+    std::size_t NVerts(void);
 
 private:
   std::vector<double> verts_;
