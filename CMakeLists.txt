@@ -6,7 +6,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 #set(CMAKE_CXX_COMPILER mpicxx)
 
 add_subdirectory(utils)
-
 add_subdirectory(mesh)
 
 find_package(GTest REQUIRED)

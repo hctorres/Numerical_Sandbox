@@ -13,3 +13,11 @@ std::size_t CartesianAxis::NVerts(void) {
 std::size_t CartesianAxis::NCells(void) {
     return NVerts()-1;
 }
+
+double CartesianAxis::Vertex(VertexIndex idx) {
+    return verts_.at(idx.value);
+}
+
+double CartesianAxis::Vertex(std::size_t idx) {
+    return Vertex(VertexIndex(idx));
+}

@@ -26,3 +26,9 @@ TEST(MeshTest, CartesianAxisNCells) {
 
   EXPECT_EQ(CartesianAxis({0,1,2}).NCells(), 2);
 }
+
+TEST(MeshTest, CartesianAxisVertex) {
+  CartesianAxis axis = CartesianAxis({0,1});
+  EXPECT_EQ(axis.Vertex(0), 0);
+  EXPECT_EQ(axis.Vertex(1), 1);
+}
