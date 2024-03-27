@@ -22,6 +22,8 @@ public:
 
     double Vertex(VertexIndex);
 
+    double CellCenter(CellIndex);
+
 private:
 
     CartesianAxis x_axis_;

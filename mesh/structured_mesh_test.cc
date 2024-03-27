@@ -26,3 +26,8 @@ TEST(MeshTest, StructuredMeshVertex) {
   EXPECT_EQ(mesh.Vertex(0), 0);
   EXPECT_EQ(mesh.Vertex(1), 1);
 }
+
+TEST(MeshTest, StructuredMeshCellCenter) {
+  StructuredMesh mesh = StructuredMesh({0,1});
+  EXPECT_EQ(mesh.CellCenter(0), 0.5);
+}

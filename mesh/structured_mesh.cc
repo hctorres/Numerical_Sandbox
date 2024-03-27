@@ -17,3 +17,7 @@ std::size_t StructuredMesh::NCells(void) {
 double StructuredMesh::Vertex(VertexIndex idx) {
     return x_axis_.Vertex(idx);
 }
+
+double StructuredMesh::CellCenter(CellIndex idx) {
+    return (x_axis_.Vertex(idx.value) + x_axis_.Vertex(idx.value+1))/2.0;
+}
