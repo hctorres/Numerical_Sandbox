@@ -2,6 +2,9 @@
 #define NUMERICAL_SANDBOX_MESH_STRUCTURED_MESH_H_
 
 #include <vector>
+//#include <string>
+//#include <iostream> 
+//#include <fstream>
 
 #include "cartesian_axis.h"
 
@@ -16,13 +19,15 @@ public:
 
     StructuredMesh(std::vector<double> verts);
 
-    std::size_t NVerts(void);
+    StructuredMesh(double x_min, double x_max, std::size_t n_cells);
 
-    std::size_t NCells(void);
+    std::size_t NVerts(void) const;
 
-    double Vertex(VertexIndex);
+    std::size_t NCells(void) const;
 
-    double CellCenter(CellIndex);
+    double Vertex(const VertexIndex &) const;
+
+    double CellCenter(const CellIndex & ) const;
 
 private:
 

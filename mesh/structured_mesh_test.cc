@@ -8,6 +8,7 @@ using namespace numerical_sandbox;
 
 TEST(MeshTest, StructuredMesh) {
   StructuredMesh({0,1});
+  StructuredMesh(0,1,2);
   SUCCEED();
 }
 

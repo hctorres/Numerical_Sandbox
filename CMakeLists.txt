@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 add_subdirectory(utils)
 add_subdirectory(mesh)
+#add_subdirectory(examples)
 
 find_package(GTest REQUIRED)
 

@@ -16,6 +16,7 @@ target_link_libraries(
 
 #target_include_directories(cartesian_axis_test PRIVATE .)
 
+
 add_executable(
   structured_mesh_test
   structured_mesh_test.cc
@@ -24,6 +25,8 @@ add_executable(
   cartesian_axis.h
   cartesian_axis.cc
 )
+
+target_include_directories(structured_mesh_test PRIVATE ../utils)
 
 target_link_libraries(
   structured_mesh_test

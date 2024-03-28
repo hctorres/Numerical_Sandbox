@@ -25,12 +25,12 @@ public:
 
     CartesianAxis(std::vector<double> verts);
 
-    std::size_t NVerts(void);
+    std::size_t NVerts(void) const;
 
-    std::size_t NCells(void);
+    std::size_t NCells(void) const;
 
-    double Vertex(VertexIndex);
-    double Vertex(std::size_t);
+    double Vertex(const VertexIndex) const;
+    double Vertex(const std::size_t) const;
 
 private:
 

@@ -6,18 +6,18 @@ using namespace numerical_sandbox;
 
 CartesianAxis::CartesianAxis(std::vector<double> verts) : verts_(verts) { }
 
-std::size_t CartesianAxis::NVerts(void) {
+std::size_t CartesianAxis::NVerts(void) const {
     return verts_.size();
 }
 
-std::size_t CartesianAxis::NCells(void) {
+std::size_t CartesianAxis::NCells(void) const {
     return NVerts()-1;
 }
 
-double CartesianAxis::Vertex(VertexIndex idx) {
+double CartesianAxis::Vertex(const VertexIndex idx) const {
     return verts_.at(idx.value);
 }
 
-double CartesianAxis::Vertex(std::size_t idx) {
+double CartesianAxis::Vertex(const std::size_t idx) const {
     return Vertex(VertexIndex(idx));
 }
