@@ -7,20 +7,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 add_subdirectory(utils)
 add_subdirectory(mesh)
-#add_subdirectory(examples)
+add_subdirectory(examples)
 
 find_package(GTest REQUIRED)
 
 enable_testing()
 
-add_executable(
-  hello_test
-  hello_test.cc
-)
-target_link_libraries(
-  hello_test
-  GTest::gtest_main
-)
-
-include(GoogleTest)
-gtest_discover_tests(hello_test)
+#include(GoogleTest)
+#gtest_discover_tests(hello_test)
