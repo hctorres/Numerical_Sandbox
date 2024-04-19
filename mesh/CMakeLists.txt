@@ -1,10 +1,13 @@
 find_package(GTest REQUIRED)
-
 enable_testing()
 
 add_library(Mesh cartesian_axis.h cartesian_axis.cc structured_mesh.h structured_mesh.cc)
 target_include_directories(Mesh PUBLIC .)
 target_include_directories(Mesh PRIVATE "${PROJECT_SOURCE_DIR}/utils")
+
+find_package(HDF5 REQUIRED COMPONENTS C)
+target_link_libraries(Mesh PRIVATE HDF5::HDF5)
+target_include_directories(Mesh PRIVATE HDF5::HDF5)
 
 add_executable(
   cartesian_axis_test
@@ -28,10 +31,12 @@ add_executable(
 )
 
 target_include_directories(structured_mesh_test PRIVATE "${PROJECT_SOURCE_DIR}/utils")
+target_include_directories(structured_mesh_test PRIVATE HDF5::HDF5)
 
 target_link_libraries(
   structured_mesh_test
   GTest::gtest_main
+  HDF5::HDF5
 )
 
 include(GoogleTest)

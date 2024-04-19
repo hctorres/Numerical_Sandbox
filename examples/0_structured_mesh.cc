@@ -15,5 +15,12 @@ int main() {
   }
   std::cout << std::endl;
 
+  for (std::size_t cell_index = 0; cell_index < mesh.NCells(); ++cell_index) {
+      std::cout << " " << mesh.CellCenter(cell_index);
+  }
+  std::cout << std::endl;
+
+  mesh.Write("test.h5");
+
   return 0;
 }

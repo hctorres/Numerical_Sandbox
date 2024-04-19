@@ -1,5 +1,7 @@
 #include <vector>
 
+#include "hdf5.h"
+
 #include "structured_mesh.h"
 #include "utils.h"
 
@@ -23,4 +25,16 @@ double StructuredMesh::Vertex(const VertexIndex & idx) const {
 
 double StructuredMesh::CellCenter(const CellIndex & idx) const {
     return (x_axis_.Vertex(idx.value) + x_axis_.Vertex(idx.value+1))/2.0;
+}
+
+
+void StructuredMesh::Write(const std::string filename) const {
+
+    hid_t  file_id, dataset_id; /* identifiers */
+    herr_t status;
+
+    file_id = H5Fcreate(filename.c_str(), H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
+
+    status = H5Fclose(file_id);
+    
 }

@@ -2,14 +2,13 @@
 #define NUMERICAL_SANDBOX_MESH_STRUCTURED_MESH_H_
 
 #include <vector>
-//#include <string>
+#include <string>
 //#include <iostream> 
 //#include <fstream>
 
 #include "cartesian_axis.h"
 
 namespace numerical_sandbox {
-
 
 class StructuredMesh {
 public:
@@ -28,6 +27,8 @@ public:
     double Vertex(const VertexIndex &) const;
 
     double CellCenter(const CellIndex & ) const;
+
+    void Write(const std::string filename) const;
 
 private:
 
