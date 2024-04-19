@@ -30,10 +30,49 @@ double StructuredMesh::CellCenter(const CellIndex & idx) const {
 
 void StructuredMesh::Write(const std::string filename) const {
 
-    hid_t  file_id, dataset_id; /* identifiers */
+    hid_t  file_id, dataset_id, dataspace_id;
+    hsize_t dims[1];
     herr_t status;
 
     file_id = H5Fcreate(filename.c_str(), H5F_ACC_TRUNC, H5P_DEFAULT, H5P_DEFAULT);
+
+    {
+      // Pack the verts for writing
+      std::vector<double> verts;
+      for (std::size_t vertex_index = 0; vertex_index < NVerts(); ++vertex_index) {
+          verts.push_back(Vertex(vertex_index));
+      }
+
+      dims[0]      = verts.size();
+      dataspace_id = H5Screate_simple(1, dims, NULL);
+
+      dataset_id = H5Dcreate2(file_id, "/vertices", H5T_NATIVE_DOUBLE, dataspace_id, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+
+
+      status = H5Dwrite(dataset_id, H5T_NATIVE_DOUBLE, H5S_ALL, H5S_ALL, H5P_DEFAULT, verts.data());
+
+      status = H5Dclose(dataset_id);
+      status = H5Sclose(dataspace_id);
+    }
+
+    {
+      // Pack the cell centers for writing
+      std::vector<double> cell_centers;
+      for (std::size_t cell_index = 0; cell_index < NCells(); ++cell_index) {
+          cell_centers.push_back(CellCenter(cell_index));
+      }
+
+      dims[0]      = cell_centers.size();
+      dataspace_id = H5Screate_simple(1, dims, NULL);
+
+      dataset_id = H5Dcreate2(file_id, "/cell_centers", H5T_NATIVE_DOUBLE, dataspace_id, H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+
+
+      status = H5Dwrite(dataset_id, H5T_NATIVE_DOUBLE, H5S_ALL, H5S_ALL, H5P_DEFAULT, cell_centers.data());
+
+      status = H5Dclose(dataset_id);
+      status = H5Sclose(dataspace_id);
+    }
 
     status = H5Fclose(file_id);
     

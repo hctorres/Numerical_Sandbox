@@ -20,7 +20,7 @@ int main() {
   }
   std::cout << std::endl;
 
-  mesh.Write("test.h5");
+  mesh.Write("mesh.h5");
 
   return 0;
 }
