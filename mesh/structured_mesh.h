@@ -26,9 +26,11 @@ public:
 
     double Vertex(const VertexIndex &) const;
 
-    double CellCenter(const CellIndex & ) const;
+    double CellCenter(const CellIndex &) const;
 
     void Write(const std::string filename) const;
+
+    //void AddField
 
 private:
 
