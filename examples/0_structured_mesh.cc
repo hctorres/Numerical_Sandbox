@@ -12,8 +12,13 @@ using namespace numerical_sandbox;
 
 int main() {
 
+  double x_min = 0;
+  double x_max = 2*std::numbers::pi;
+  std::size_t n_cells = 100;
+
   //StructuredMesh mesh(0,1,10);
-  StructuredMesh mesh(0,2*std::numbers::pi,100);
+  //StructuredMesh mesh(0,2*std::numbers::pi,100);
+  StructuredMesh mesh(x_min, x_max, n_cells);
   
   std::cout << "Nverts = " << mesh.NVerts() << std::endl;
 
@@ -42,10 +47,10 @@ int main() {
       v_cell_centered[cell_index] =  std::sin(mesh.CellCenter(cell_index));
   }
 
-  for (std::size_t cell_index = 0; cell_index < mesh.NCells(); ++cell_index) {
-      std::cout << " " << v_cell_centered[cell_index];
-  }
-  std::cout << std::endl;
+  //for (std::size_t cell_index = 0; cell_index < mesh.NCells(); ++cell_index) {
+  //    std::cout << " " << v_cell_centered[cell_index];
+  //}
+  //std::cout << std::endl;
 
 
   {

@@ -7,6 +7,7 @@
 //#include <fstream>
 
 #include "cartesian_axis.h"
+//#include "field.h"
 
 namespace numerical_sandbox {
 
@@ -30,11 +31,13 @@ public:
 
     void Write(const std::string filename) const;
 
-    //void AddField
+//    void AddField(const std::string name, FieldLocation location);
 
 private:
 
     CartesianAxis x_axis_;
+
+//    std::set<Field> feild_container;
 
 };
 
