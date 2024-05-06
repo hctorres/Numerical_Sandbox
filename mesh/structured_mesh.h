@@ -3,13 +3,18 @@
 
 #include <vector>
 #include <string>
+#include <unordered_set>
+#include <memory>
 //#include <iostream> 
 //#include <fstream>
 
 #include "cartesian_axis.h"
-//#include "field.h"
+#include "field.h"
 
 namespace numerical_sandbox {
+
+enum class FieldLocation;
+class Field;
 
 class StructuredMesh {
 public:
@@ -31,13 +36,15 @@ public:
 
     void Write(const std::string filename) const;
 
-//    void AddField(const std::string name, FieldLocation location);
+    bool CreateField(const std::string field_name, FieldLocation field_location);
+
+//    void GetField(const std::string name, FieldLocation location);
 
 private:
 
     CartesianAxis x_axis_;
 
-//    std::set<Field> feild_container;
+    std::unordered_set< std::shared_ptr<Field> > feild_container;
 
 };
 
