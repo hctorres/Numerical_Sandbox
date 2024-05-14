@@ -80,7 +80,7 @@ void StructuredMesh::Write(const std::string filename) const {
     
 }
 
-bool StructuredMesh::CreateField(const std::string field_name, FieldLocation field_location) {
-   auto [it, inserted] = feild_container.insert(std::make_shared<Field>(field_name, this, field_location));
-   return inserted;
-}
+//bool StructuredMesh::CreateField(const std::string field_name, FieldLocation field_location) {
+//   auto [it, inserted] = feild_container.insert(std::make_shared< Field<double> >(field_name, this, field_location));
+//   return inserted;
+//}

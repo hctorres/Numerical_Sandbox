@@ -9,8 +9,7 @@ target_include_directories(Mesh PUBLIC "${PROJECT_SOURCE_DIR}/field")
 find_package(HDF5 REQUIRED COMPONENTS C)
 target_include_directories(Mesh PRIVATE HDF5::HDF5)
 target_link_libraries(Mesh
-                      PRIVATE HDF5::HDF5
-                      PUBLIC Field)
+                      PRIVATE HDF5::HDF5)
 
 add_executable(
   cartesian_axis_test
@@ -42,7 +41,6 @@ target_link_libraries(
   structured_mesh_test
   GTest::gtest_main
   HDF5::HDF5
-  Field
 )
 
 include(GoogleTest)
