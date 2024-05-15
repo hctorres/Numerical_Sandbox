@@ -44,7 +44,7 @@ private:
 
     CartesianAxis x_axis_;
 
-//    std::unordered_set< std::shared_ptr< Field<double> > > feild_container;
+//    std::unordered_set< std::shared_ptr< Field<double> > > feild_container = {};
 
 };
 

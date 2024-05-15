@@ -5,7 +5,7 @@
 
 #include "structured_mesh.h"
 #include "utils.h"
-#include "field.h"
+//#include "field.h"
 
 using namespace numerical_sandbox;
 
