@@ -12,7 +12,7 @@ namespace numerical_sandbox {
 
 enum class FieldLocation {CellCentered, FaceCentered};
 
-class StructuredMesh;
+//class StructuredMesh;
 
 template <typename T>
 class Field {
@@ -25,7 +25,10 @@ public:
   const FieldLocation location;
   std::vector<T> data;
 
-  bool operator==(const Field&) const = default;
+  bool operator==(const Field<T>&) const = default;
+
+  //template <typename T2>
+  //bool operator==(const Field<T2>&) const = default;
 
 private:
 
@@ -35,7 +38,7 @@ private:
 template <typename T>
 Field<T>::Field(const std::string field_name, const StructuredMesh* const m, const FieldLocation field_location) : name(field_name), mesh(m), location(field_location) {
     if (field_location == FieldLocation::CellCentered) {
-        data = std::vector<double>(m->NCells());
+        data = std::vector<double>(mesh->NCells());
     }
     else {
         throw std::invalid_argument("Invalid Input");

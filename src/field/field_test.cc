@@ -24,4 +24,5 @@ TEST(FieldTest, FieldEqual) {
   StructuredMesh mesh2(0,1,3);
   Field<double> f_on_different_mesh("name", &mesh2, FieldLocation::CellCentered);
   EXPECT_NE(f, f_on_different_mesh);
+
 }

@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include "structured_mesh.h"
+#include "field.h"
 
 using namespace numerical_sandbox;
 
@@ -31,4 +32,11 @@ TEST(MeshTest, StructuredMeshVertex) {
 TEST(MeshTest, StructuredMeshCellCenter) {
   StructuredMesh mesh = StructuredMesh({0,1});
   EXPECT_EQ(mesh.CellCenter(0), 0.5);
+}
+
+
+TEST(MeshTest, StructuredCreateField) {
+  StructuredMesh mesh = StructuredMesh({0,1});
+  mesh.CreateField("a", FieldLocation::CellCentered);
+  SUCCEED();
 }

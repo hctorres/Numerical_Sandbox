@@ -5,7 +5,7 @@
 
 #include "structured_mesh.h"
 #include "utils.h"
-//#include "field.h"
+#include "field.h"
 
 using namespace numerical_sandbox;
 
@@ -80,7 +80,7 @@ void StructuredMesh::Write(const std::string filename) const {
     
 }
 
-//bool StructuredMesh::CreateField(const std::string field_name, FieldLocation field_location) {
-//   auto [it, inserted] = feild_container.insert(std::make_shared< Field<double> >(field_name, this, field_location));
-//   return inserted;
-//}
+bool StructuredMesh::CreateField(const std::string field_name, FieldLocation field_location) {
+   auto [it, inserted] = double_fields.insert(std::make_shared< Field<double> >(field_name, this, field_location));
+   return inserted;
+}

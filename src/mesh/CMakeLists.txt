@@ -6,7 +6,7 @@ add_library(Mesh
             )
 target_include_directories(Mesh PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_include_directories(Mesh PRIVATE "${PROJECT_SOURCE_DIR}/utils")
-#target_include_directories(Mesh PUBLIC "${PROJECT_SOURCE_DIR}/field")
+target_include_directories(Mesh PUBLIC "${PROJECT_SOURCE_DIR}/field")
 
 find_package(HDF5 REQUIRED COMPONENTS C)
 
@@ -40,5 +40,7 @@ target_link_libraries(
   GTest::gtest_main
   Mesh
 )
+
+target_include_directories(structured_mesh_test PUBLIC "${PROJECT_SOURCE_DIR}/field")
 
 gtest_discover_tests(structured_mesh_test)

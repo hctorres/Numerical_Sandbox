@@ -5,6 +5,9 @@
 #include <string>
 #include <unordered_set>
 #include <memory>
+#include <map>
+#include <typeinfo>
+#include <typeindex>
 //#include <iostream> 
 //#include <fstream>
 
@@ -13,10 +16,10 @@
 
 namespace numerical_sandbox {
 
-//enum class FieldLocation;
-//
-//template <typename T>
-//class Field;
+enum class FieldLocation;
+
+template <typename T>
+class Field;
 
 class StructuredMesh {
 public:
@@ -38,15 +41,29 @@ public:
 
     void Write(const std::string filename) const;
 
-//    bool CreateField(const std::string field_name, FieldLocation field_location);
+    //template <typename T>
+    bool CreateField(const std::string field_name, FieldLocation field_location);
 
 private:
 
     CartesianAxis x_axis_;
 
-//    std::unordered_set< std::shared_ptr< Field<double> > > feild_container = {};
+    template <typename T>
+    using field_set_t = std::unordered_set< std::shared_ptr< Field<T> > >;
+
+    field_set_t<double> double_fields = {};
+
+    //std::unordered_set< std::shared_ptr< Field<double> > > feild_container = {};
+    //using double_feild_container_t = std::unordered_set< std::shared_ptr< Field<double> > >;
+
+
+    //std::map< std::type_index(typeid(double)), std::unordered_set< std::shared_ptr< Field<double> > > = 
+    //std::map< std::type_index(typeid(double)), field_set_t<double> > = 
+
+
 
 };
+
 
 }
 
