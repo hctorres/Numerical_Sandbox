@@ -1,0 +1,20 @@
+#include <gtest/gtest.h>
+
+#include "graph.h"
+
+using namespace numerical_sandbox;
+
+TEST(GraphTest, Graph) {
+  Graph();
+  SUCCEED();
+}
+
+TEST(GraphTest, GraphAddVertex) {
+  Graph graph;
+
+  Graph::VertexId vertex_id = graph.AddVertex();
+  EXPECT_EQ(vertex_id, 0);
+
+  vertex_id = graph.AddVertex();
+  EXPECT_EQ(vertex_id, 1);
+}
