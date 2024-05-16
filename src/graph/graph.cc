@@ -15,3 +15,12 @@ Graph::VertexId Graph::AddVertex(void) {
     }
     return it->first;
 }
+
+Graph::VertexId Graph::NumVertices(void) {
+    return std::size(adjency_list_);
+}
+
+void Graph::Clear(void) {
+    adjency_list_.clear();
+    return;
+}

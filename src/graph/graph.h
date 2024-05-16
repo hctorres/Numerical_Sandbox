@@ -13,7 +13,11 @@ public:
 
   Graph(void);
 
+  void Clear(void);
+
   VertexId AddVertex(void);
+
+  std::size_t NumVertices(void);
 
 private:
 

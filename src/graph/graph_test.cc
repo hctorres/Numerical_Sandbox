@@ -14,7 +14,12 @@ TEST(GraphTest, GraphAddVertex) {
 
   Graph::VertexId vertex_id = graph.AddVertex();
   EXPECT_EQ(vertex_id, 0);
+  EXPECT_EQ(graph.NumVertices(), 1);
 
   vertex_id = graph.AddVertex();
   EXPECT_EQ(vertex_id, 1);
+  EXPECT_EQ(graph.NumVertices(), 2);
+
+  graph.Clear();
+  EXPECT_EQ(graph.NumVertices(), 0);
 }
