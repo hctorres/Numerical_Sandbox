@@ -6,6 +6,12 @@
 
 namespace numerical_sandbox {
 
+/**
+ * \brief A class to represent graphs.
+ * 
+ * \details To be used as a base class for other graphs. Implemented using an adjacency list.
+ *  
+*/
 class Graph {
 
 public:
@@ -21,7 +27,7 @@ public:
 
 private:
 
-  std::map<VertexId, std::set<VertexId> > adjency_list_;
+  std::map<VertexId, std::set<VertexId> > adjacency_;
   VertexId next_vertex_id_;
 
 };

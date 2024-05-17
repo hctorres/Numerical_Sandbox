@@ -5,8 +5,10 @@
 spack:
   # add package specs to the `specs` list
   specs:
-    - cmake
-    - googletest cxxstd=17
+  - cmake
+  - googletest
+  - doxygen +graphviz
+  - hdf5
   view: true
   concretizer:
     unify: true
