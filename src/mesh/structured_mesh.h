@@ -1,18 +1,18 @@
 #ifndef NUMERICAL_SANDBOX_MESH_STRUCTURED_MESH_H_
 #define NUMERICAL_SANDBOX_MESH_STRUCTURED_MESH_H_
 
-#include <vector>
-#include <string>
-#include <unordered_set>
-#include <memory>
 #include <map>
-#include <typeinfo>
+#include <memory>
+#include <string>
 #include <typeindex>
-//#include <iostream> 
-//#include <fstream>
+#include <typeinfo>
+#include <unordered_set>
+#include <vector>
+// #include <iostream>
+// #include <fstream>
 
 #include "cartesian_axis.h"
-//#include "field.h"
+// #include "field.h"
 
 namespace numerical_sandbox {
 
@@ -22,49 +22,44 @@ template <typename T>
 class Field;
 
 class StructuredMesh {
-public:
+ public:
+  using VertexIndex = Index<IndexType::Vertex>;
+  using CellIndex = Index<IndexType::Cell>;
 
-    using VertexIndex  = Index<IndexType::Vertex>;
-    using CellIndex  = Index<IndexType::Cell>;
+  StructuredMesh(std::vector<double> verts);
 
-    StructuredMesh(std::vector<double> verts);
+  StructuredMesh(double x_min, double x_max, std::size_t n_cells);
 
-    StructuredMesh(double x_min, double x_max, std::size_t n_cells);
+  std::size_t NVerts(void) const;
 
-    std::size_t NVerts(void) const;
+  std::size_t NCells(void) const;
 
-    std::size_t NCells(void) const;
+  double Vertex(const VertexIndex &) const;
 
-    double Vertex(const VertexIndex &) const;
+  double CellCenter(const CellIndex &) const;
 
-    double CellCenter(const CellIndex &) const;
+  void Write(const std::string filename) const;
 
-    void Write(const std::string filename) const;
+  // template <typename T>
+  bool CreateField(const std::string field_name, FieldLocation field_location);
 
-    //template <typename T>
-    bool CreateField(const std::string field_name, FieldLocation field_location);
+ private:
+  CartesianAxis x_axis_;
 
-private:
+  template <typename T>
+  using field_set_t = std::unordered_set<std::shared_ptr<Field<T> > >;
 
-    CartesianAxis x_axis_;
+  field_set_t<double> double_fields = {};
 
-    template <typename T>
-    using field_set_t = std::unordered_set< std::shared_ptr< Field<T> > >;
+  // std::unordered_set< std::shared_ptr< Field<double> > > feild_container =
+  // {}; using double_feild_container_t = std::unordered_set< std::shared_ptr<
+  // Field<double> > >;
 
-    field_set_t<double> double_fields = {};
-
-    //std::unordered_set< std::shared_ptr< Field<double> > > feild_container = {};
-    //using double_feild_container_t = std::unordered_set< std::shared_ptr< Field<double> > >;
-
-
-    //std::map< std::type_index(typeid(double)), std::unordered_set< std::shared_ptr< Field<double> > > = 
-    //std::map< std::type_index(typeid(double)), field_set_t<double> > = 
-
-
-
+  // std::map< std::type_index(typeid(double)), std::unordered_set<
+  // std::shared_ptr< Field<double> > > = std::map<
+  // std::type_index(typeid(double)), field_set_t<double> > =
 };
 
-
-}
+}  // namespace numerical_sandbox
 
 #endif  // NUMERICAL_SANDBOX_MESH_STRUCTURED_MESH_H_

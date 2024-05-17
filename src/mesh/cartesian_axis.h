@@ -5,39 +5,33 @@
 
 namespace numerical_sandbox {
 
+enum IndexType { Vertex, Cell };
 
-enum IndexType {Vertex,
-                Cell
-};
-
-template<IndexType>
+template <IndexType>
 class Index {
-public:
-  Index(std::size_t v) : value(v) {;}
+ public:
+  Index(std::size_t v) : value(v) { ; }
 
   std::size_t value;
 };
 
 class CartesianAxis {
-public:
+ public:
+  using VertexIndex = Index<IndexType::Vertex>;
 
-    using VertexIndex  = Index<IndexType::Vertex>;
+  CartesianAxis(std::vector<double> verts);
 
-    CartesianAxis(std::vector<double> verts);
+  std::size_t NVerts(void) const;
 
-    std::size_t NVerts(void) const;
+  std::size_t NCells(void) const;
 
-    std::size_t NCells(void) const;
+  double Vertex(const VertexIndex) const;
+  double Vertex(const std::size_t) const;
 
-    double Vertex(const VertexIndex) const;
-    double Vertex(const std::size_t) const;
-
-private:
-
+ private:
   std::vector<double> verts_;
-
 };
 
-}
+}  // namespace numerical_sandbox
 
 #endif  // NUMERICAL_SANDBOX_MESH_CARTESIAN_AXIS_H_

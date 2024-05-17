@@ -1,24 +1,24 @@
 #ifndef NUMERICAL_SANDBOX_FIELD_FIELD_H
 #define NUMERICAL_SANDBOX_FIELD_FIELD_H
 
-#include <vector>
 #include <string>
-//#include <iostream> 
-//#include <fstream>
+#include <vector>
+// #include <iostream>
+// #include <fstream>
 
 #include "structured_mesh.h"
 
 namespace numerical_sandbox {
 
-enum class FieldLocation {CellCentered, FaceCentered};
+enum class FieldLocation { CellCentered, FaceCentered };
 
-//class StructuredMesh;
+// class StructuredMesh;
 
 template <typename T>
 class Field {
-public:
-
-  Field(const std::string field_name, const StructuredMesh* const m, const FieldLocation field_location);
+ public:
+  Field(const std::string field_name, const StructuredMesh* const m,
+        const FieldLocation field_location);
 
   const std::string name;
   const StructuredMesh* const mesh;
@@ -27,25 +27,23 @@ public:
 
   bool operator==(const Field<T>&) const = default;
 
-  //template <typename T2>
-  //bool operator==(const Field<T2>&) const = default;
+  // template <typename T2>
+  // bool operator==(const Field<T2>&) const = default;
 
-private:
-
+ private:
 };
 
-
 template <typename T>
-Field<T>::Field(const std::string field_name, const StructuredMesh* const m, const FieldLocation field_location) : name(field_name), mesh(m), location(field_location) {
-    if (field_location == FieldLocation::CellCentered) {
-        data = std::vector<double>(mesh->NCells());
-    }
-    else {
-        throw std::invalid_argument("Invalid Input");
-    }
+Field<T>::Field(const std::string field_name, const StructuredMesh* const m,
+                const FieldLocation field_location)
+    : name(field_name), mesh(m), location(field_location) {
+  if (field_location == FieldLocation::CellCentered) {
+    data = std::vector<double>(mesh->NCells());
+  } else {
+    throw std::invalid_argument("Invalid Input");
+  }
 }
 
-}
-
+}  // namespace numerical_sandbox
 
 #endif  // NUMERICAL_SANDBOX_FIELD_FIELD_H

@@ -1,6 +1,6 @@
-#include <gtest/gtest.h>
-
 #include "graph.h"
+
+#include <gtest/gtest.h>
 
 using namespace numerical_sandbox;
 

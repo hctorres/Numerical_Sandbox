@@ -1,26 +1,24 @@
-#include <stdexcept>
-
 #include "graph.h"
+
+#include <stdexcept>
 
 using namespace numerical_sandbox;
 
-Graph::Graph(void) : next_vertex_id_(0) { }
+Graph::Graph(void) : next_vertex_id_(0) {}
 
 Graph::VertexId Graph::AddVertex(void) {
-    const std::size_t size_pre_insert = std::size(adjacency_);
-    auto it = adjacency_.insert(std::end(adjacency_), {next_vertex_id_++, {}});
-    const std::size_t size_post_insert = std::size(adjacency_);
-    if (size_pre_insert == size_post_insert) {
-        throw std::runtime_error("Failed to insert vertex into graph.");
-    }
-    return it->first;
+  const std::size_t size_pre_insert = std::size(adjacency_);
+  auto it = adjacency_.insert(std::end(adjacency_), {next_vertex_id_++, {}});
+  const std::size_t size_post_insert = std::size(adjacency_);
+  if (size_pre_insert == size_post_insert) {
+    throw std::runtime_error("Failed to insert vertex into graph.");
+  }
+  return it->first;
 }
 
-Graph::VertexId Graph::NumVertices(void) {
-    return std::size(adjacency_);
-}
+Graph::VertexId Graph::NumVertices(void) { return std::size(adjacency_); }
 
 void Graph::Clear(void) {
-    adjacency_.clear();
-    return;
+  adjacency_.clear();
+  return;
 }

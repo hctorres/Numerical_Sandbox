@@ -8,13 +8,13 @@ namespace numerical_sandbox {
 
 /**
  * \brief A class to represent graphs.
- * 
- * \details To be used as a base class for other graphs. Implemented using an adjacency list.
- *  
-*/
+ *
+ * \details To be used as a base class for other graphs. Implemented using an
+ * adjacency list.
+ *
+ */
 class Graph {
-
-public:
+ public:
   using VertexId = std::size_t;
 
   Graph(void);
@@ -25,13 +25,11 @@ public:
 
   std::size_t NumVertices(void);
 
-private:
-
+ private:
   std::map<VertexId, std::set<VertexId> > adjacency_;
   VertexId next_vertex_id_;
-
 };
 
-}
+}  // namespace numerical_sandbox
 
-#endif // NUMERICAL_SANDBOX_GRAPH_GRAPH_H
+#endif  // NUMERICAL_SANDBOX_GRAPH_GRAPH_H
