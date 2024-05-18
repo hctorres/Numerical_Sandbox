@@ -25,16 +25,16 @@ void Graph::Clear(void) {
 
 
 bool Graph::AddEdge(VertexId u, VertexId v) {
-  //bool edge_added = false;
-  //auto pair = adjacency_.at(u).insert(v);
-  //edge_added = pair.second;
-  //return edge_added;
-  
-  if (adjacency_.contains(u) && adjacency_.contains(v)) {
-    return (adjacency_.at(u).insert(v)).second;
+
+  // maybe don't allow edges to yourself
+  if (u == v) {
+    throw std::runtime_error("Edges from a vertex to itself are not allowed.");
   }
-  else {
+
+  if ( !(adjacency_.contains(u)) || !(adjacency_.contains(v)) ) {
     throw std::runtime_error("Both vertices must exist in the graph to add an edge between them.");
   }
+  
+  return (adjacency_.at(u).insert(v)).second;
 
 }

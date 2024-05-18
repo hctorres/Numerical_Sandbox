@@ -41,8 +41,16 @@ TEST(GraphTest, GraphAddEdge) {
   Graph::VertexId v = graph.AddVertex();
   graph.AddEdge(u,v);
 
+  // Not allowing edges to from a vertex to itself. That should raise an expection.
+  EXPECT_ANY_THROW( graph.AddEdge(u,u) );
+
   // If you insert an edge from a vertex that does not exist that should raise an expection.
-  EXPECT_ANY_THROW( graph.AddEdge(u,100) );
+  Graph::VertexId vertex_id_that_is_not_in_graph = graph.NumVertices()+1;
+  EXPECT_ANY_THROW( graph.AddEdge(u,vertex_id_that_is_not_in_graph) );
+  EXPECT_ANY_THROW( graph.AddEdge(vertex_id_that_is_not_in_graph,v) );
+  Graph::VertexId another_vertex_id_that_is_not_in_graph = graph.NumVertices()+2;
+  EXPECT_ANY_THROW( graph.AddEdge(vertex_id_that_is_not_in_graph,another_vertex_id_that_is_not_in_graph) );
+
   
   SUCCEED();
 }
