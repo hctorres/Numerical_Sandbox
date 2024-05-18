@@ -22,3 +22,19 @@ void Graph::Clear(void) {
   adjacency_.clear();
   return;
 }
+
+
+bool Graph::AddEdge(VertexId u, VertexId v) {
+  //bool edge_added = false;
+  //auto pair = adjacency_.at(u).insert(v);
+  //edge_added = pair.second;
+  //return edge_added;
+  
+  if (adjacency_.contains(u) && adjacency_.contains(v)) {
+    return (adjacency_.at(u).insert(v)).second;
+  }
+  else {
+    throw std::runtime_error("Both vertices must exist in the graph to add an edge between them.");
+  }
+
+}

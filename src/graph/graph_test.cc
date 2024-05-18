@@ -20,6 +20,29 @@ TEST(GraphTest, GraphAddVertex) {
   EXPECT_EQ(vertex_id, 1);
   EXPECT_EQ(graph.NumVertices(), 2);
 
+}
+
+TEST(GraphTest, GraphClear) {
+  Graph graph;
+
+  EXPECT_EQ(graph.NumVertices(), 0);
+
+  Graph::VertexId vertex_id = graph.AddVertex();
+  EXPECT_EQ(graph.NumVertices(), 1);
+
   graph.Clear();
   EXPECT_EQ(graph.NumVertices(), 0);
+}
+
+TEST(GraphTest, GraphAddEdge) {
+  Graph graph;
+
+  Graph::VertexId u = graph.AddVertex();
+  Graph::VertexId v = graph.AddVertex();
+  graph.AddEdge(u,v);
+
+  // If you insert an edge from a vertex that does not exist that should raise an expection.
+  EXPECT_ANY_THROW( graph.AddEdge(u,100) );
+  
+  SUCCEED();
 }

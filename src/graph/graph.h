@@ -44,6 +44,18 @@ class Graph {
    */
   std::size_t NumVertices(void);
 
+  /**
+   * \brief Add an edge between two vertices in the graph.
+   * 
+   * \details Attempts to add an edge between two verticies. Behavior may differ depending on the type of graph. 
+   * 
+   * \param u A vertex id.
+   * \param v A vertex id.
+   * \returns Returns true if the edge was created and false otherwise.
+   *
+   */
+  bool AddEdge(VertexId u, VertexId v);
+
  private:
   std::map<VertexId, std::set<VertexId> > adjacency_;
   VertexId next_vertex_id_;
