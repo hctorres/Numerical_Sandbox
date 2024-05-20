@@ -52,9 +52,23 @@ TEST(GraphTest, GraphAddEdge) {
   EXPECT_ANY_THROW( graph.AddEdge(vertex_id_that_is_not_in_graph,v) );
   Graph::VertexId another_vertex_id_that_is_not_in_graph = graph.NumVertices()+2;
   EXPECT_ANY_THROW( graph.AddEdge(vertex_id_that_is_not_in_graph,another_vertex_id_that_is_not_in_graph) );
+}
 
-  
-  SUCCEED();
+
+TEST(GraphTest, GraphNumEdges) {
+  Graph graph;
+
+  EXPECT_EQ(graph.NumEdges(), 0);
+
+  Graph::VertexId u = graph.AddVertex();
+  Graph::VertexId v = graph.AddVertex();
+  graph.AddEdge(u,v);
+  EXPECT_EQ(graph.NumEdges(), 1);
+
+  Graph::VertexId w = graph.AddVertex();
+  graph.AddEdge(v,w);
+  EXPECT_EQ(graph.NumEdges(), 2);
+
 }
 
 TEST(GraphTest, GraphWrite) {

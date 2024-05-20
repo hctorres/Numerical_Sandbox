@@ -55,6 +55,13 @@ class Graph {
   bool AddEdge(VertexId u, VertexId v);
 
   /**
+   * \brief Returns the number of edges in the graph.
+   * 
+   * \returns The number of edges in the graph.
+   */
+  std::size_t NumEdges(void);
+
+  /**
    * \brief Writes the graph out in graphviz dot language format.
    * 
    * \details You can create images from this file, for examle with the command: dot -Tpdf -O *.dot

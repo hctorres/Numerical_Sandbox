@@ -18,7 +18,7 @@ Graph::VertexId Graph::AddVertex(void) {
   return it->first;
 }
 
-Graph::VertexId Graph::NumVertices(void) { return std::size(adjacency_); }
+std::size_t Graph::NumVertices(void) { return std::size(adjacency_); }
 
 void Graph::Clear(void) {
   adjacency_.clear();
@@ -39,6 +39,18 @@ bool Graph::AddEdge(VertexId u, VertexId v) {
   
   return (adjacency_.at(u).insert(v)).second;
 
+}
+
+std::size_t Graph::NumEdges(void) { 
+  std::size_t num_edges = 0;
+
+  for (auto const& [u, adj] : adjacency_) {
+    //num_edges += std::size(adj);
+    num_edges += size(adj);
+  }
+
+
+  return num_edges;
 }
 
 void Graph::Write(std::string filename) {
