@@ -1,6 +1,8 @@
 #include "graph.h"
 
 #include <stdexcept>
+#include <string>
+#include <fstream>
 
 using namespace numerical_sandbox;
 
@@ -37,4 +39,33 @@ bool Graph::AddEdge(VertexId u, VertexId v) {
   
   return (adjacency_.at(u).insert(v)).second;
 
+}
+
+void Graph::Write(std::string filename) {
+  std::ofstream f(filename);
+  if (f.is_open()) {
+    // Header
+    f << "digraph {" << std::endl;
+
+     
+    // Write all vertices
+    for (auto const& [u, adj] : adjacency_) {
+      f << u << std::endl;
+    }
+
+    // Write all edges
+    for (auto const& [u, adj] : adjacency_) {
+      for (const VertexId & v : adj) {
+        f << u << " -> " << v << std::endl;
+      }
+    }
+
+    // Footer
+    f << "}" << std::endl;
+
+    f.close();
+  }
+  else {
+    throw std::runtime_error("Cold not create file.");
+  }
 }

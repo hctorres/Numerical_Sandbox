@@ -1,5 +1,7 @@
 #include "graph.h"
 
+#include <string>
+
 #include <gtest/gtest.h>
 
 using namespace numerical_sandbox;
@@ -51,6 +53,19 @@ TEST(GraphTest, GraphAddEdge) {
   Graph::VertexId another_vertex_id_that_is_not_in_graph = graph.NumVertices()+2;
   EXPECT_ANY_THROW( graph.AddEdge(vertex_id_that_is_not_in_graph,another_vertex_id_that_is_not_in_graph) );
 
+  
+  SUCCEED();
+}
+
+TEST(GraphTest, GraphWrite) {
+  Graph graph;
+
+  Graph::VertexId u = graph.AddVertex();
+  Graph::VertexId v = graph.AddVertex();
+  Graph::VertexId w = graph.AddVertex();
+  graph.AddEdge(u,v);
+  graph.AddEdge(v,w);
+  graph.Write("test.dot");
   
   SUCCEED();
 }

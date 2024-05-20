@@ -3,7 +3,6 @@ project(NumericalSandbox)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
-#set(CMAKE_CXX_COMPILER mpicxx)
 
 enable_testing()
 find_package(GTest REQUIRED)

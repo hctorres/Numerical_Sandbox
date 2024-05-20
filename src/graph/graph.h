@@ -3,6 +3,7 @@
 
 #include <map>
 #include <set>
+#include <string>
 
 namespace numerical_sandbox {
 
@@ -32,7 +33,6 @@ class Graph {
    * \details Adds a vertex to the graph. 
    * 
    * \returns Returns the vertex id of the newly created vertex.
-   *
    */
   VertexId AddVertex(void);
 
@@ -40,7 +40,6 @@ class Graph {
    * \brief Returns the number of vertices in the graph.
    * 
    * \returns The number of vertices in the graph.
-   *
    */
   std::size_t NumVertices(void);
 
@@ -52,9 +51,15 @@ class Graph {
    * \param u A vertex id.
    * \param v A vertex id.
    * \returns Returns true if the edge was created and false otherwise.
-   *
    */
   bool AddEdge(VertexId u, VertexId v);
+
+  /**
+   * \brief Writes the graph out in graphviz dot language format.
+   * 
+   * \details You can create images from this file, for examle with the command: dot -Tpdf -O *.dot
+   */
+  void Write(std::string filename);
 
  private:
   std::map<VertexId, std::set<VertexId> > adjacency_;
