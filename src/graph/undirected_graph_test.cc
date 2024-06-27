@@ -43,9 +43,6 @@ TEST(UndirectedGraphTest, UndirectedGraphAddEdge) {
   UndirectedGraph::VertexId v = g.AddVertex();
   g.AddEdge(u,v);
 
-  // Not allowing edges to from a vertex to itself. That should raise an expection.
-  EXPECT_ANY_THROW( g.AddEdge(u,u) );
-
   // If you insert an edge from a vertex that does not exist that should raise an expection.
   UndirectedGraph::VertexId vertex_id_that_is_not_in_Undirectedgraph = g.NumVertices()+1;
   EXPECT_ANY_THROW( g.AddEdge(u,vertex_id_that_is_not_in_Undirectedgraph) );
@@ -65,6 +62,10 @@ TEST(UndirectedGraphTest, UndirectedGraphNumEdges) {
   g.AddEdge(u,v);
   EXPECT_EQ(g.NumEdges(), 1);
 
+  // Should not add multi-edges
+  g.AddEdge(u,v);
+  EXPECT_EQ(g.NumEdges(), 1);
+
   UndirectedGraph::VertexId w = g.AddVertex();
   g.AddEdge(v,w);
   EXPECT_EQ(g.NumEdges(), 2);
@@ -79,7 +80,7 @@ TEST(UndirectedGraphTest, UndirectedGraphWrite) {
   UndirectedGraph::VertexId w = g.AddVertex();
   g.AddEdge(u,v);
   g.AddEdge(v,w);
-  g.Write("undriedted_graph_test.dot");
+  g.Write("undirected_graph_test.dot");
   
   SUCCEED();
 }

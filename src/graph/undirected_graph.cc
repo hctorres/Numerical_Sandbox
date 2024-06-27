@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <string>
 #include <fstream>
+#include <algorithm>
 
 using namespace numerical_sandbox;
 
@@ -28,16 +29,12 @@ void UndirectedGraph::Clear(void) {
 
 bool UndirectedGraph::AddEdge(VertexId u, VertexId v) {
 
-  // maybe don't allow edges to yourself
-  if (u == v) {
-    throw std::runtime_error("Edges from a vertex to itself are not allowed.");
-  }
-
   if ( !(adjacency_.contains(u)) || !(adjacency_.contains(v)) ) {
     throw std::runtime_error("Both vertices must exist in the graph to add an edge between them.");
   }
   
   return (adjacency_.at(u).insert(v)).second;
+  return (adjacency_.at(v).insert(u)).second;
 
 }
 
@@ -46,9 +43,9 @@ std::size_t UndirectedGraph::NumEdges(void) {
 
   for (auto const& [u, adj] : adjacency_) {
     //num_edges += std::size(adj);
-    num_edges += size(adj);
+    //num_edges += size(adj);
+    num_edges += std::count_if(adj.begin(), adj.end(), [&](VertexId v) {return u <= v;});
   }
-
 
   return num_edges;
 }
@@ -57,7 +54,7 @@ void UndirectedGraph::Write(std::string filename) {
   std::ofstream f(filename);
   if (f.is_open()) {
     // Header
-    f << "digraph {" << std::endl;
+    f << "graph {" << std::endl;
 
      
     // Write all vertices
@@ -68,7 +65,9 @@ void UndirectedGraph::Write(std::string filename) {
     // Write all edges
     for (auto const& [u, adj] : adjacency_) {
       for (const VertexId & v : adj) {
-        f << u << " -> " << v << std::endl;
+        if (u <= v) {
+          f << u << " -- " << v << std::endl;
+        }
       }
     }
 
