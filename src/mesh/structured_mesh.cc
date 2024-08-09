@@ -2,10 +2,12 @@
 
 #include <memory>
 #include <vector>
+#include <set>
 
 #include "field.h"
 #include "hdf5.h"
 #include "utils.h"
+
 
 using namespace numerical_sandbox;
 
@@ -31,9 +33,23 @@ bool StructuredMesh::ValidCellIndex(const CellIndex& idx) const {
   return (idx.value >= 0) && (idx.value < NCells());
 }
 
-//double StructuredMesh::CellNeighbors(const CellIndex& idx) const {
-//  return ;
+//bool StructuredMesh::CellIndex2IJK(const CellIndex& idx) const { 
+//
 //}
+
+std::set<StructuredMesh::CellIndex> StructuredMesh::CellNeighbors(const CellIndex& idx) const {
+  std::set<CellIndex> neighbors_idx_set;
+
+  // Assume 1D and to index.value == i 
+  std::size_t i = idx.value;
+  for (int i_offset : {-1, 1}) {
+    if (ValidCellIndex(i + i_offset)) {
+      neighbors_idx_set.insert(CellIndex(i + i_offset));
+    }
+  }
+
+  return neighbors_idx_set;
+}
 
 void StructuredMesh::Write(const std::string filename) const {
   hid_t file_id, dataset_id, dataspace_id;

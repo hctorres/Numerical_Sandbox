@@ -14,6 +14,13 @@ class Index {
 
   std::size_t value;
 
+  bool operator<(const Index& idx) const
+  { 
+    return (value < idx.value); 
+  } 
+
+  bool operator==(const Index&) const = default;
+
 };
 
 class CartesianAxis {

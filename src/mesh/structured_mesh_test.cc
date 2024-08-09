@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <vector>
+#include <set>
 
 #include "field.h"
 
@@ -57,4 +58,27 @@ TEST(MeshTest, StructuredValidCellIndex) {
   EXPECT_TRUE(mesh.ValidCellIndex(0)); 
   EXPECT_TRUE(mesh.ValidCellIndex(1)); 
   EXPECT_FALSE(mesh.ValidCellIndex(2)); 
+}
+
+TEST(MeshTest, StructuredCellNeighbors) {
+
+  StructuredMesh mesh = StructuredMesh(0, 1, 3);
+
+  using CellIndex = StructuredMesh::CellIndex;
+  
+  {
+    std::set<CellIndex> truth_value = {CellIndex(1)};
+    EXPECT_EQ(mesh.CellNeighbors(0), truth_value);
+  }
+
+  {
+    std::set<CellIndex> truth_value = {CellIndex(0), CellIndex(2)};
+    EXPECT_EQ(mesh.CellNeighbors(1), truth_value);
+  }
+
+  {
+    std::set<CellIndex> truth_value = {CellIndex(1)};
+    EXPECT_EQ(mesh.CellNeighbors(2), truth_value);
+  }
+  
 }

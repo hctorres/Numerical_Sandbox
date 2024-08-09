@@ -8,6 +8,7 @@
 #include <typeinfo>
 #include <unordered_set>
 #include <vector>
+#include <set>
 // #include <iostream>
 // #include <fstream>
 
@@ -38,8 +39,6 @@ class StructuredMesh {
 
   double CellCenter(const CellIndex &) const;
 
-  double CellNeighbors(const CellIndex &) const;
-
   void Write(const std::string filename) const;
 
   // template <typename T>
@@ -48,8 +47,10 @@ class StructuredMesh {
   // Move to cell
   bool ValidCellIndex(const CellIndex &) const;
 
-  //// Move to cell or index
-  //bool Cell_Index_to_IJK(const CellIndex &) const;
+  // Move to cell or index
+  //bool CellIndex2IJK(const CellIndex &) const;
+
+  std::set<CellIndex> CellNeighbors(const CellIndex& idx) const;
 
  private:
 
