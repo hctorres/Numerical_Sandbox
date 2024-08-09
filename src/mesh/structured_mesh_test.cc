@@ -20,8 +20,18 @@ TEST(MeshTest, StructuredMeshNVerts) {
 }
 
 TEST(MeshTest, StructuredMeshNCells) {
+
   StructuredMesh mesh = StructuredMesh({0, 1});
   EXPECT_EQ(mesh.NCells(), 1);
+
+  mesh = StructuredMesh({0, 1, 2, 3});
+  EXPECT_EQ(mesh.NCells(), 3);
+
+  mesh = StructuredMesh(0, 1, 1);
+  EXPECT_EQ(mesh.NCells(), 1);
+
+  mesh = StructuredMesh(0, 1, 2);
+  EXPECT_EQ(mesh.NCells(), 2);
 }
 
 TEST(MeshTest, StructuredMeshVertex) {
@@ -39,4 +49,12 @@ TEST(MeshTest, StructuredCreateField) {
   StructuredMesh mesh = StructuredMesh({0, 1});
   mesh.CreateField("a", FieldLocation::CellCentered);
   SUCCEED();
+}
+
+TEST(MeshTest, StructuredValidCellIndex) {
+  StructuredMesh mesh = StructuredMesh(0, 1, 2);
+  EXPECT_FALSE(mesh.ValidCellIndex(-1)); 
+  EXPECT_TRUE(mesh.ValidCellIndex(0)); 
+  EXPECT_TRUE(mesh.ValidCellIndex(1)); 
+  EXPECT_FALSE(mesh.ValidCellIndex(2)); 
 }

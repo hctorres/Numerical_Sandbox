@@ -13,6 +13,7 @@ class Index {
   Index(std::size_t v) : value(v) { ; }
 
   std::size_t value;
+
 };
 
 class CartesianAxis {

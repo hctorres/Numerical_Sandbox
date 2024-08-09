@@ -38,12 +38,22 @@ class StructuredMesh {
 
   double CellCenter(const CellIndex &) const;
 
+  double CellNeighbors(const CellIndex &) const;
+
   void Write(const std::string filename) const;
 
   // template <typename T>
   bool CreateField(const std::string field_name, FieldLocation field_location);
 
+  // Move to cell
+  bool ValidCellIndex(const CellIndex &) const;
+
+  //// Move to cell or index
+  //bool Cell_Index_to_IJK(const CellIndex &) const;
+
  private:
+
+
   CartesianAxis x_axis_;
 
   template <typename T>

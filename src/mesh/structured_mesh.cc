@@ -13,7 +13,7 @@ StructuredMesh::StructuredMesh(std::vector<double> verts)
     : x_axis_(CartesianAxis(verts)) {}
 
 StructuredMesh::StructuredMesh(double x_min, double x_max, std::size_t n_cells)
-    : x_axis_(linspace<double>(x_min, x_max, n_cells)) {}
+    : x_axis_(linspace<double>(x_min, x_max, n_cells+1)) {}
 
 std::size_t StructuredMesh::NVerts(void) const { return x_axis_.NVerts(); }
 
@@ -26,6 +26,14 @@ double StructuredMesh::Vertex(const VertexIndex& idx) const {
 double StructuredMesh::CellCenter(const CellIndex& idx) const {
   return (x_axis_.Vertex(idx.value) + x_axis_.Vertex(idx.value + 1)) / 2.0;
 }
+
+bool StructuredMesh::ValidCellIndex(const CellIndex& idx) const { 
+  return (idx.value >= 0) && (idx.value < NCells());
+}
+
+//double StructuredMesh::CellNeighbors(const CellIndex& idx) const {
+//  return ;
+//}
 
 void StructuredMesh::Write(const std::string filename) const {
   hid_t file_id, dataset_id, dataspace_id;
