@@ -38,7 +38,7 @@ Field<T>::Field(const std::string field_name, const StructuredMesh* const m,
                 const FieldLocation field_location)
     : name(field_name), mesh(m), location(field_location) {
   if (field_location == FieldLocation::CellCentered) {
-    data = std::vector<double>(mesh->NCells());
+    data = std::vector<T>(mesh->NCells());
   } else {
     throw std::invalid_argument("Invalid Input");
   }
