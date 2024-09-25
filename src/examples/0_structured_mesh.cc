@@ -14,34 +14,32 @@ int main() {
   double x_max = 2 * std::numbers::pi;
   std::size_t n_cells = 100;
 
-  // StructuredMesh mesh(0,1,10);
-  // StructuredMesh mesh(0,2*std::numbers::pi,100);
-  StructuredMesh mesh(x_min, x_max, n_cells);
+  std::shared_ptr<StructuredMesh> mesh = std::make_shared<StructuredMesh>(0,x_max,n_cells);
 
-  std::cout << "Nverts = " << mesh.NVerts() << std::endl;
+  std::cout << "Nverts = " << mesh->NVerts() << std::endl;
 
   // TODO: Add another way to loop over using iota to automatically generate a
   // range or something
-  for (std::size_t vertex_index = 0; vertex_index < mesh.NVerts();
+  for (std::size_t vertex_index = 0; vertex_index < mesh->NVerts();
        ++vertex_index) {
-    std::cout << " " << mesh.Vertex(vertex_index);
+    std::cout << " " << mesh->Vertex(vertex_index);
   }
   std::cout << std::endl;
 
   // TODO: Add another way to loop over using iota to automatically generate a
   // range or something
-  for (std::size_t cell_index = 0; cell_index < mesh.NCells(); ++cell_index) {
-    std::cout << " " << mesh.CellCenter(cell_index);
+  for (std::size_t cell_index = 0; cell_index < mesh->NCells(); ++cell_index) {
+    std::cout << " " << mesh->CellCenter(cell_index);
   }
   std::cout << std::endl;
 
   std::string filename = "mesh.h5";
-  mesh.Write(filename);
+  mesh->Write(filename);
 
-  Field<double> v("v", &mesh, FieldLocation::CellCentered);
+  Field<double> v("v", mesh, FieldLocation::CellCentered);
 
-  for (std::size_t cell_index = 0; cell_index < mesh.NCells(); ++cell_index) {
-    v.data[cell_index] = std::sin(mesh.CellCenter(cell_index));
+  for (std::size_t cell_index = 0; cell_index < mesh->NCells(); ++cell_index) {
+    v.data[cell_index] = std::sin(mesh->CellCenter(cell_index));
   }
 
   {
