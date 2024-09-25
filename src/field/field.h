@@ -26,7 +26,7 @@ class Field {
   const FieldLocation location;
   std::vector<T> data;
 
-  //bool operator==(const Field<T>&) const = default;
+  bool operator==(const Field<T>&) const = default;
 
   // template <typename T2>
   // bool operator==(const Field<T2>&) const = default;
