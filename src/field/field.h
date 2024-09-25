@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include <memory>
 // #include <iostream>
 // #include <fstream>
 
@@ -17,15 +18,15 @@ enum class FieldLocation { CellCentered, FaceCentered };
 template <typename T>
 class Field {
  public:
-  Field(const std::string field_name, const StructuredMesh* const m,
+  Field(const std::string field_name, const std::shared_ptr<const StructuredMesh> m,
         const FieldLocation field_location);
 
   const std::string name;
-  const StructuredMesh* const mesh;
+  const std::shared_ptr<const StructuredMesh> mesh;
   const FieldLocation location;
   std::vector<T> data;
 
-  bool operator==(const Field<T>&) const = default;
+  //bool operator==(const Field<T>&) const = default;
 
   // template <typename T2>
   // bool operator==(const Field<T2>&) const = default;
@@ -34,7 +35,7 @@ class Field {
 };
 
 template <typename T>
-Field<T>::Field(const std::string field_name, const StructuredMesh* const m,
+Field<T>::Field(const std::string field_name, const std::shared_ptr<const StructuredMesh> m,
                 const FieldLocation field_location)
     : name(field_name), mesh(m), location(field_location) {
   if (field_location == FieldLocation::CellCentered) {
