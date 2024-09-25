@@ -23,6 +23,14 @@ class Index {
 
 };
 
+//class CartesianIndex : public Index {
+// public:
+//  CartesianIndex(std::size_t v) : Index(v) { ; }
+//
+//  CartesianIndex(std::size_t i, std::size_t j, std::size_t k) : Index() { ; }
+//
+//};
+
 class CartesianAxis {
  public:
   using VertexIndex = Index<IndexType::Vertex>;

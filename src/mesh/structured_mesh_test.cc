@@ -46,11 +46,11 @@ TEST(MeshTest, StructuredMeshCellCenter) {
   EXPECT_EQ(mesh.CellCenter(0), 0.5);
 }
 
-TEST(MeshTest, StructuredCreateField) {
-  StructuredMesh mesh = StructuredMesh({0, 1});
-  mesh.CreateField("a", FieldLocation::CellCentered);
-  SUCCEED();
-}
+//TEST(MeshTest, StructuredCreateField) {
+//  StructuredMesh mesh = StructuredMesh({0, 1});
+//  mesh.CreateField("a", FieldLocation::CellCentered);
+//  SUCCEED();
+//}
 
 TEST(MeshTest, StructuredValidCellIndex) {
   StructuredMesh mesh = StructuredMesh(0, 1, 2);

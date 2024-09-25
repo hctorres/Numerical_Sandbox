@@ -42,13 +42,13 @@ class StructuredMesh {
   void Write(const std::string filename) const;
 
   // template <typename T>
-  bool CreateField(const std::string field_name, FieldLocation field_location);
+  //bool CreateField(const std::string field_name, FieldLocation field_location);
 
   // Move to cell
   bool ValidCellIndex(const CellIndex &) const;
 
   // Move to cell or index
-  //bool CellIndex2IJK(const CellIndex &) const;
+  bool CellIndex2IJK(const CellIndex &) const;
 
   std::set<CellIndex> CellNeighbors(const CellIndex& idx) const;
 
@@ -57,10 +57,10 @@ class StructuredMesh {
 
   CartesianAxis x_axis_;
 
-  template <typename T>
-  using field_set_t = std::unordered_set<std::shared_ptr<Field<T> > >;
+  //template <typename T>
+  //using field_set_t = std::unordered_set<std::shared_ptr<Field<T> > >;
 
-  field_set_t<double> double_fields = {};
+  //field_set_t<double> double_fields = {};
 
   // std::unordered_set< std::shared_ptr< Field<double> > > feild_container =
   // {}; using double_feild_container_t = std::unordered_set< std::shared_ptr<
