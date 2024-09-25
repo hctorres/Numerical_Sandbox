@@ -14,6 +14,9 @@
 // #include <iostream>
 // #include <fstream>
 
+// Put in the .cc file when definitions are moved there
+#include "hdf5.h"
+
 #include "structured_mesh.h"
 #include "field.h"
 
@@ -31,7 +34,9 @@ public:
   bool CreateField(const std::string field_name, FieldLocation field_location);
 
   template <typename T>
-  std::shared_ptr< Field<T> > GetField(const std::string field_name);
+  std::shared_ptr< Field<T> > GetField(const std::string field_name) const;
+
+  void Write(const std::string filename) const;
 
 private:
 
@@ -91,7 +96,7 @@ bool Case::CreateField<std::size_t>(const std::string field_name,
 }
 
 template <>
-std::shared_ptr< Field<double> > Case::GetField<double>(const std::string field_name) {
+std::shared_ptr< Field<double> > Case::GetField<double>(const std::string field_name) const {
 
   std::shared_ptr< Field<double> > ret;
 
@@ -110,7 +115,7 @@ std::shared_ptr< Field<double> > Case::GetField<double>(const std::string field_
 }
 
 template <>
-std::shared_ptr< Field<std::size_t> > Case::GetField<std::size_t>(const std::string field_name) {
+std::shared_ptr< Field<std::size_t> > Case::GetField<std::size_t>(const std::string field_name) const {
 
   std::shared_ptr< Field<std::size_t> > ret;
 
@@ -126,6 +131,50 @@ std::shared_ptr< Field<std::size_t> > Case::GetField<std::size_t>(const std::str
   }
 
   return ret;
+}
+
+void Case::Write(const std::string filename) const {
+  {
+    mesh_->Write(filename);
+
+    hid_t file_id, dataset_id, dataspace_id;
+    hsize_t dims[1];
+    herr_t status;
+
+    file_id = H5Fopen(filename.c_str(), H5F_ACC_RDWR, H5P_DEFAULT);
+
+    for (auto f :  double_fields_) {
+      dims[0] = f->data.size();
+      dataspace_id = H5Screate_simple(1, dims, NULL);
+
+      dataset_id =
+          H5Dcreate2(file_id, f->name.c_str(), H5T_NATIVE_DOUBLE, dataspace_id,
+                     H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+
+      status = H5Dwrite(dataset_id, H5T_NATIVE_DOUBLE, H5S_ALL, H5S_ALL,
+                        H5P_DEFAULT, f->data.data());
+
+      status = H5Dclose(dataset_id);
+      status = H5Sclose(dataspace_id);
+    }
+
+    for (auto f :  size_t_fields_) {
+      dims[0] = f->data.size();
+      dataspace_id = H5Screate_simple(1, dims, NULL);
+
+      dataset_id =
+          H5Dcreate2(file_id, f->name.c_str(), H5T_NATIVE_ULONG, dataspace_id,
+                     H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+
+      status = H5Dwrite(dataset_id, H5T_NATIVE_ULONG, H5S_ALL, H5S_ALL,
+                        H5P_DEFAULT, f->data.data());
+
+      status = H5Dclose(dataset_id);
+      status = H5Sclose(dataspace_id);
+    }
+
+    status = H5Fclose(file_id);
+  }
 }
 
 }  // namespace numerical_sandbox

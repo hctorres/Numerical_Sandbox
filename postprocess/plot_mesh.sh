@@ -5,4 +5,4 @@ if [ ! -d "$NSB_DIR" ]; then
   exit 1
 fi
 
-python ${NSB_DIR}/postprocess/plot_mesh.py ${NSB_DIR}/build/examples/mesh.h5
+python ${NSB_DIR}/postprocess/plot_mesh.py ${NSB_DIR}/build/examples/0_case.h5

@@ -11,5 +11,6 @@ target_link_libraries(
 )
 
 target_include_directories(case_test PUBLIC "${PROJECT_SOURCE_DIR}/field")
+target_include_directories(case_test PUBLIC "${PROJECT_SOURCE_DIR}/field")
 
 gtest_discover_tests(case_test)

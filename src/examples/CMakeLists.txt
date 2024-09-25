@@ -4,6 +4,7 @@ add_executable(
 )
 
 target_include_directories(0_structured_mesh PUBLIC "${PROJECT_SOURCE_DIR}/field")
+target_include_directories(0_structured_mesh PUBLIC "${PROJECT_SOURCE_DIR}/case")
 
 # TODO remove hdf5 after field is working insided of mesh
 find_package(HDF5 REQUIRED COMPONENTS C)
