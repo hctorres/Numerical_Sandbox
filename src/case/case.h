@@ -21,7 +21,7 @@ public:
   Case(std::shared_ptr<StructuredMesh> m) : mesh_(m) {}
 
   template <typename T>
-  bool CreateField(const std::string field_name, FieldLocation field_location);
+  std::shared_ptr< Field<T> > CreateField(const std::string field_name, FieldLocation field_location);
 
   template <typename T>
   std::shared_ptr< Field<T> > GetField(const std::string field_name) const;

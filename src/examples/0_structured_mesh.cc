@@ -18,8 +18,7 @@ int main() {
 
   Case c(mesh);
 
-  c.CreateField<double>("v", FieldLocation::CellCentered);
-  std::shared_ptr< Field<double> > v = c.GetField<double>("v");
+  std::shared_ptr< Field<double> > v = c.CreateField<double>("v", FieldLocation::CellCentered);
 
   for (std::size_t cell_index = 0; cell_index < mesh->NCells(); ++cell_index) {
     v->data[cell_index] = std::sin(mesh->CellCenter(cell_index));

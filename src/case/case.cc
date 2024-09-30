@@ -9,7 +9,7 @@
 using namespace numerical_sandbox;
 
 template <>
-bool Case::CreateField<double>(const std::string field_name,
+std::shared_ptr< Field<double> > Case::CreateField<double>(const std::string field_name,
                                  FieldLocation field_location) {
 
   if (field_names.contains(field_name)) {
@@ -26,12 +26,12 @@ bool Case::CreateField<double>(const std::string field_name,
     throw std::invalid_argument("Failed to create field.");
   }
 
-  return inserted;
+  return *it;
 
 }
 
 template <>
-bool Case::CreateField<std::size_t>(const std::string field_name,
+std::shared_ptr< Field<std::size_t> > Case::CreateField<std::size_t>(const std::string field_name,
                                  FieldLocation field_location) {
 
   if (field_names.contains(field_name)) {
@@ -48,7 +48,7 @@ bool Case::CreateField<std::size_t>(const std::string field_name,
     throw std::invalid_argument("Failed to create field.");
   }
 
-  return inserted;
+  return *it;
 
 }
 

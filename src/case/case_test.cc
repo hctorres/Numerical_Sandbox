@@ -20,8 +20,8 @@ TEST(CaseTest, CaseCreateField) {
   std::shared_ptr<StructuredMesh> mesh = std::make_shared<StructuredMesh>(0,1,2);
 
   Case c = Case(mesh);
-  c.CreateField<double>("double_field", FieldLocation::CellCentered);
-  c.CreateField<std::size_t>("size_t_field", FieldLocation::CellCentered);
+  std::shared_ptr< Field<double> > f = c.CreateField<double>("double_field", FieldLocation::CellCentered);
+  std::shared_ptr< Field<std::size_t> > f2 = c.CreateField<std::size_t>("size_t_field", FieldLocation::CellCentered);
 
   SUCCEED();
 }
