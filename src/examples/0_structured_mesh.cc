@@ -16,23 +16,6 @@ int main() {
 
   std::shared_ptr<StructuredMesh> mesh = std::make_shared<StructuredMesh>(0,x_max,n_cells);
 
-  std::cout << "Nverts = " << mesh->NVerts() << std::endl;
-
-  // TODO: Add another way to loop over using iota to automatically generate a
-  // range or something
-  for (std::size_t vertex_index = 0; vertex_index < mesh->NVerts();
-       ++vertex_index) {
-    std::cout << " " << mesh->Vertex(vertex_index);
-  }
-  std::cout << std::endl;
-
-  // TODO: Add another way to loop over using iota to automatically generate a
-  // range or something
-  for (std::size_t cell_index = 0; cell_index < mesh->NCells(); ++cell_index) {
-    std::cout << " " << mesh->CellCenter(cell_index);
-  }
-  std::cout << std::endl;
-
   Case c(mesh);
 
   c.CreateField<double>("v", FieldLocation::CellCentered);
