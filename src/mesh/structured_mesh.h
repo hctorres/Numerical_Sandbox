@@ -56,6 +56,8 @@ class StructuredMesh {
 
 
   CartesianAxis x_axis_;
+  //CartesianAxis y_axis_;
+  //CartesianAxis z_axis_;
 
   //template <typename T>
   //using field_set_t = std::unordered_set<std::shared_ptr<Field<T> > >;
