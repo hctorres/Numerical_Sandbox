@@ -24,6 +24,18 @@ int main() {
     v->data[cell_index] = std::sin(mesh->CellCenter(cell_index));
   }
 
+  std::shared_ptr< Field<double> > dv_dx = c.CreateField<double>("dv_dx", FieldLocation::CellCentered);
+
+  for (std::size_t cell_index = 0; cell_index < mesh->NCells(); ++cell_index) {
+    if (cell_index == 0) {
+      dv_dx->data[cell_index] = (v->data.at(cell_index+1) - v->data.at(cell_index)) / (mesh->CellCenter(cell_index+1) - mesh->CellCenter(cell_index));
+    } else if (cell_index == (mesh->NCells()-1)) {
+      dv_dx->data[cell_index] = (v->data.at(cell_index) - v->data.at(cell_index-1)) / (mesh->CellCenter(cell_index) - mesh->CellCenter(cell_index-1));
+    } else {
+      dv_dx->data[cell_index] = (v->data.at(cell_index+1) - v->data.at(cell_index-1)) / (mesh->CellCenter(cell_index+1) - mesh->CellCenter(cell_index-1));
+    }
+  }
+
   c.Write("0_case.h5");
 
   return 0;
