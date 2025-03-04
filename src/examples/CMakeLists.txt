@@ -13,3 +13,16 @@ target_link_libraries(0_structured_mesh
                       Mesh
                       Case
                       HDF5::HDF5)
+
+
+
+
+add_executable(
+  1_heat_equation
+  1_heat_equation.cpp
+)
+
+target_link_libraries(1_heat_equation
+                      Mesh
+                      Case
+                      HDF5::HDF5)
