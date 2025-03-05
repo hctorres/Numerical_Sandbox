@@ -60,11 +60,13 @@ int main() {
     // Aplly boundary conditions
     {
         std::size_t cell_index = 0;
-        rhs[cell_index] = (T->data.at(cell_index+2) - 2*T->data.at(cell_index+1) + T->data.at(cell_index)) / (h*h);
+        double T_wall = T->data.at(cell_index); // Wall temp so addiadian boundary condition
+        rhs[cell_index] = (T->data.at(cell_index+1) - 2*T->data.at(cell_index) + T_wall) / (h*h);
     }
     {
         std::size_t cell_index = mesh->NCells()-1;
-        rhs[cell_index] =  (T->data.at(cell_index) - 2*T->data.at(cell_index-1) + T->data.at(cell_index-2)) / (h*h);
+        double T_wall = T->data.at(cell_index); // Wall temp so addiadian boundary condition
+        rhs[cell_index] =  (T_wall - 2*T->data.at(cell_index) + T->data.at(cell_index-1)) / (h*h);
     }
 
     for (std::size_t cell_index = 0; cell_index < mesh->NCells(); ++cell_index) {
