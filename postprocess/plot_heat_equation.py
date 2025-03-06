@@ -43,4 +43,4 @@ plt.ylim(y_min, y_max)
 plt.legend()
 
 plt.savefig(args.outfile)
-plt.show()
+#plt.show()

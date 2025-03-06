@@ -2,7 +2,7 @@
 
 set -e
 set -u
-set -x
+#set -x
 
 #min_val=Infinity
 #max_val=-Infinity
@@ -19,16 +19,9 @@ set -x
 #  fi
 #done
 
-for file in "${NSB_DIR}"/build/examples/heat_equation_*.hdf5; do
-  echo "$file"
-done
-
-exit 0
-
-for file in ${NSB_DIR}/build/examples/heat_equation*.hdf5; do
-
+for file in ${NSB_DIR}/build/examples/heat_equation_*.h5; do
   python "${NSB_DIR}"/postprocess/plot_heat_equation.py "$file" --y_min 0 --y_max 1
 done
 
 # Create a movie from all the PNG files
-ffmpeg -framerate 10 -pattern_type glob -i '${NSB_DIR}/build/examples/heat_equation*.png' -c:v libx264 -pix_fmt yuv420p output.mp4
+ffmpeg -framerate 25 -pattern_type glob -i ${NSB_DIR}/build/examples/'heat_equation_*.png' -y -vcodec libx264 -crf 22 video.mp4
