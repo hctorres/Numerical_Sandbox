@@ -10,6 +10,6 @@ if [[ -z "${CXX}" ]]; then
   exit 1
 fi
  
-#cmake -S ${NSB_DIR}/src -B ${NSB_DIR}/build
+#cmake -S ${NSB_DIR}/src -B ${NSB_DIR}/../nsb_build
 
-cmake -D CMAKE_CXX_COMPILER=${CXX} -S ${NSB_DIR}/src -B ${NSB_DIR}/build
+cmake -DCMAKE_CXX_COMPILER=${CXX} -S ${NSB_DIR}/src -B ${NSB_DIR}/../nsb_build
