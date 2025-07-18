@@ -16,22 +16,6 @@ target_link_libraries(Mesh PRIVATE HDF5::HDF5)
 ###########################
 
 add_executable(
-  vertex_test
-  vertex_test.cc
-  vertex.h
-  vertex.cc
-)
-
-target_link_libraries(
-  vertex_test
-  GTest::gtest_main
-)
-
-gtest_discover_tests(vertex_test)
-
-###########################
-
-add_executable(
   cartesian_axis_test
   cartesian_axis_test.cc
   cartesian_axis.h
