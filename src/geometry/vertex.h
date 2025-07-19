@@ -1,5 +1,4 @@
-#ifndef NUMERICAL_SANDBOX_MESH_VERTEX_H_
-#define NUMERICAL_SANDBOX_MESH_VERTEX_H_
+#pragma once
 
 #include <array>
 
@@ -40,5 +39,3 @@ class Vertex {
 };
 
 }  // namespace numerical_sandbox
-
-#endif  // NUMERICAL_SANDBOX_MESH_VERTEX_H_

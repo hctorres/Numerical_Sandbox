@@ -15,11 +15,11 @@ StructuredMesh::StructuredMesh(std::vector<double> verts)
     : x_axis_(CartesianAxis(verts)) {}
 
 StructuredMesh::StructuredMesh(double x_min, double x_max, std::size_t n_cells)
-    : x_axis_(linspace<double>(x_min, x_max, n_cells+1)) {}
+    : x_axis_(linspace<double>(x_min, x_max, n_cells+1), y_axis_(linspace<double>(x_min, x_max, n_cells+1), z_axis_(linspace<double>(x_min, x_max, n_cells+1)) {}
 
-std::size_t StructuredMesh::NVerts(void) const { return x_axis_.NVerts(); }
+std::size_t StructuredMesh::NVerts(void) const { return x_axis_.NVerts()*y_axis_.NVerts()*z_axis_.NVerts(); }
 
-std::size_t StructuredMesh::NCells(void) const { return x_axis_.NCells(); }
+std::size_t StructuredMesh::NCells(void) const { return x_axis_.NCells()*y_axis_.NCells()*z_axis_.NCells(); }
 
 double StructuredMesh::Vertex(const VertexIndex& idx) const {
   return x_axis_.Vertex(idx);

@@ -29,6 +29,7 @@ class StructuredMesh {
 
   StructuredMesh(std::vector<double> verts);
 
+  // TODO Update for 2D and 3D
   StructuredMesh(double x_min, double x_max, std::size_t n_cells);
 
   std::size_t NVerts(void) const;
@@ -54,10 +55,9 @@ class StructuredMesh {
 
  private:
 
-
   CartesianAxis x_axis_;
-  //CartesianAxis y_axis_;
-  //CartesianAxis z_axis_;
+  CartesianAxis y_axis_;
+  CartesianAxis z_axis_;
 
   //template <typename T>
   //using field_set_t = std::unordered_set<std::shared_ptr<Field<T> > >;
