@@ -10,10 +10,19 @@ using namespace numerical_sandbox;
 namespace nsb = numerical_sandbox;
 
 TEST(LineTest, Length1D) {
-  nsb::Vertex<1> v1(1.0);
-  nsb::Vertex<1> v2(3.0);
-  nsb::Line<1> line(v1, v2);
-  EXPECT_DOUBLE_EQ(line.length(), 2.0);
+  {
+    nsb::Vertex<1> v1(1.0);
+    nsb::Vertex<1> v2(3.0);
+    nsb::Line<1> line(v1, v2);
+    EXPECT_DOUBLE_EQ(line.length(), 2.0);
+  }
+
+  {
+    nsb::Vertex<1> v1(3.0);
+    nsb::Vertex<1> v2(1.0);
+    nsb::Line<1> line(v1, v2);
+    EXPECT_DOUBLE_EQ(line.length(), 2.0);
+  }
 }
 
 TEST(LineTest, Length2D) {
@@ -31,12 +40,23 @@ TEST(LineTest, Length3D) {
 }
 
 TEST(LineTest, Direction1D) {
-  nsb::Vertex<1> v1(0.0);
-  nsb::Vertex<1> v2(5.0);
-  Line<1> line(v1, v2);
-  std::array<double, 1> expected = {1.0};
-  auto dir = line.direction();
-  EXPECT_DOUBLE_EQ(dir[0], expected[0]);
+  {
+    nsb::Vertex<1> v1(0.0);
+    nsb::Vertex<1> v2(5.0);
+    Line<1> line(v1, v2);
+    std::array<double, 1> expected = {1.0};
+    auto dir = line.direction();
+    EXPECT_DOUBLE_EQ(dir[0], expected[0]);
+  }
+
+  {
+    nsb::Vertex<1> v1(5.0);
+    nsb::Vertex<1> v2(1.0);
+    Line<1> line(v1, v2);
+    std::array<double, 1> expected = {-1.0};
+    auto dir = line.direction();
+    EXPECT_DOUBLE_EQ(dir[0], expected[0]);
+  }
 }
 
 TEST(LineTest, Direction2D) {

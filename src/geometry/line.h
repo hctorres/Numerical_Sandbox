@@ -40,9 +40,8 @@ Line(Vertex<N>, Vertex<N>) -> Line<N>;
 
 // Implementation of Line constructor
 template <std::size_t N>
-inline numerical_sandbox::Line<N>::Line(numerical_sandbox::Vertex<N> v1, numerical_sandbox::Vertex<N> v2)
-    : start_((v1.x() <= v2.x()) ? v1 : v2),
-      end_((v1.x() <= v2.x()) ? v2 : v1) {}
+inline numerical_sandbox::Line<N>::Line(numerical_sandbox::Vertex<N> start_vertex, numerical_sandbox::Vertex<N> end_vertex)
+    : start_(start_vertex), end_(end_vertex) {}
 
 template <std::size_t N>
 inline double numerical_sandbox::Line<N>::length() const {
