@@ -28,3 +28,16 @@ target_link_libraries(
 gtest_discover_tests(line_test)
 
 ############################
+
+add_executable(
+  rectangle_test
+  rectangle_test.cc
+  rectangle.h
+)
+
+target_link_libraries(
+  rectangle_test
+  GTest::gtest_main
+)
+
+gtest_discover_tests(rectangle_test)

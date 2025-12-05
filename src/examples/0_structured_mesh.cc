@@ -3,6 +3,7 @@
 #include <numbers>
 #include <vector>
 
+#include "line.h"
 #include "field.h"
 #include "structured_mesh.h"
 #include "case.h"
@@ -13,6 +14,8 @@ int main() {
   double x_min = 0;
   double x_max = 2 * std::numbers::pi;
   std::size_t n_cells = 100;
+
+  //std::shared_ptr<Line> line = std::make_shared<Line>(Vertex<1>(x_min), Vertex<1>(x_max));
 
   std::shared_ptr<StructuredMesh> mesh = std::make_shared<StructuredMesh>(0,x_max,n_cells);
 
