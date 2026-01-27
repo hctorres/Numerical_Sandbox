@@ -36,6 +36,44 @@ class Vertex {
  private:
   std::array<double, N> coords_;
 
+ public:
+    // Lexicographical comparison for STL containers
+    bool operator<(const Vertex& other) const {
+        return coords_ < other.coords_;
+    }
+
+    // Equality comparison for tests and STL
+    bool operator==(const Vertex& other) const {
+        return coords_ == other.coords_;
+    }
+
+    // Subtract two vertices
+    Vertex operator-(const Vertex& other) const {
+        Vertex result(*this);
+        for (std::size_t i = 0; i < N; ++i) {
+            result.coords_[i] -= other.coords_[i];
+        }
+        return result;
+    }
+
+    // Add two vertices
+    Vertex operator+(const Vertex& other) const {
+        Vertex result(*this);
+        for (std::size_t i = 0; i < N; ++i) {
+            result.coords_[i] += other.coords_[i];
+        }
+        return result;
+    }
+
+    // Scalar multiplication
+    Vertex operator*(double scalar) const {
+        Vertex result(*this);
+        for (std::size_t i = 0; i < N; ++i) {
+            result.coords_[i] *= scalar;
+        }
+        return result;
+    }
+
 };
 
 }  // namespace numerical_sandbox

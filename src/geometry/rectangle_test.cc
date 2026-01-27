@@ -54,3 +54,17 @@ TEST(RectangleTest, Rectangle3D) {
     EXPECT_NEAR(normal[1], 0.0, 1e-12);
     EXPECT_NEAR(normal[2], 1.0, 1e-12);
 }
+
+TEST(RectangleTest, Verticies) {
+    Vertex<3> a(0.0, 0.0, 0.0);
+    Vertex<3> b(2.0, 0.0, 0.0);
+    Vertex<3> c(2.0, 3.0, 0.0);
+    Vertex<3> d(0.0, 3.0, 0.0);
+    Rectangle<3> rect(a, b, c, d);
+    auto vertices = rect.Vertices();
+    EXPECT_EQ(vertices.size(), 4);
+    EXPECT_TRUE(vertices.contains(a));
+    EXPECT_TRUE(vertices.contains(b));
+    EXPECT_TRUE(vertices.contains(c));
+    EXPECT_TRUE(vertices.contains(d));  
+}

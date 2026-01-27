@@ -100,6 +100,10 @@ public:
     return unit_normal;
   }
 
+  std::set<Vertex<N>> Vertices() const {
+    return {a, b, c, d};
+  }
+
 private:
   Vertex<N> a,b,c,d;
 };

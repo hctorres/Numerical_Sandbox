@@ -20,12 +20,20 @@ class Line {
 
 public:
 
-  Line(nsb::Vertex<N> v1, nsb::Vertex<N> v2);
+  Line(nsb::Vertex<N> start_vertex, nsb::Vertex<N> end_vertex);
 
   double length() const;
 
   // Returns a unit vector as std::array<double, N> in the direction from start_ to end_
   std::array<double, N> direction() const;
+
+  nsb::Vertex<N> Start() const;
+
+  nsb::Vertex<N> End() const;
+
+  std::set<nsb::Vertex<N>> Vertices() const;
+
+  nsb::Vertex<N> Midpoint() const;
 
 private:
 
@@ -67,6 +75,22 @@ inline std::array<double, N> numerical_sandbox::Line<N>::direction() const {
   if constexpr (N >= 2) direction[1] = (end_.y() - start_.y()) / len;
   if constexpr (N == 3) direction[2] = (end_.z() - start_.z()) / len;
   return direction;
+}
+
+template <std::size_t N>
+numerical_sandbox::Vertex<N> numerical_sandbox::Line<N>::Start() const { return start_; }
+
+template <std::size_t N>
+numerical_sandbox::Vertex<N> numerical_sandbox::Line<N>::End() const { return end_; }
+
+template <std::size_t N>
+numerical_sandbox::Vertex<N> numerical_sandbox::Line<N>::Midpoint() const { 
+  return start_ + ((end_ - start_) * 0.5);
+}
+
+template <std::size_t N>
+std::set<nsb::Vertex<N>> numerical_sandbox::Line<N>::Vertices() const {
+    return {start_, end_};
 }
 
 }  // namespace numerical_sandbox
