@@ -1,3 +1,8 @@
+# Create a geometry library that we can use in other parts of the project
+add_library(geometry INTERFACE)
+target_include_directories(geometry INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+
+###########################
 
 add_executable(
   vertex_test

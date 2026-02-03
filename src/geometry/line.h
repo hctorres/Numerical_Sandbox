@@ -31,7 +31,7 @@ public:
 
   nsb::Vertex<N> End() const;
 
-  std::set<nsb::Vertex<N>> Vertices() const;
+  std::array<nsb::Vertex<N>, 2> Vertices() const;
 
   nsb::Vertex<N> Midpoint() const;
 
@@ -89,7 +89,7 @@ numerical_sandbox::Vertex<N> numerical_sandbox::Line<N>::Midpoint() const {
 }
 
 template <std::size_t N>
-std::set<nsb::Vertex<N>> numerical_sandbox::Line<N>::Vertices() const {
+std::array<nsb::Vertex<N>, 2 > numerical_sandbox::Line<N>::Vertices() const {
     return {start_, end_};
 }
 

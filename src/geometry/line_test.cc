@@ -92,8 +92,8 @@ TEST(LineTest, Vertices) {
     nsb::Line<3> line(v1, v2);
     auto vertices = line.Vertices();
     EXPECT_EQ(vertices.size(), 2);
-    EXPECT_TRUE(vertices.contains(v1));
-    EXPECT_TRUE(vertices.contains(v2));
+    EXPECT_EQ(vertices.at(0), v1);
+    EXPECT_EQ(vertices.at(1), v2);
 }
 
 TEST (LineTest, Midpoint) {
