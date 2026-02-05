@@ -27,11 +27,11 @@ set -u  # Treat expanding empty variables as an error
 
 
 if [[ -z "${NSB_ROOT:-}" ]]; then
-    echo "Error: NSB_ROOT environment variable is not set. It should point to where you cloned the turbo-stack repository." >&2
+    echo "Error: NSB_ROOT environment variable is not set. It should point to where you cloned the numerical sandbox repository." >&2
     exit 1
 fi
 if [[ ! -d "$NSB_ROOT" ]]; then
-    echo "Error: NSB_ROOT environment variable does not point to a valid directory. It should point to where you cloned the turbo-stack repository." >&2
+    echo "Error: NSB_ROOT environment variable does not point to a valid directory. It should point to where you cloned the numerical sandbox repository." >&2
     exit 1
 fi
 
@@ -72,18 +72,23 @@ fi
 # Build, Test, and Run the Code
 ###############################################################################
 
+# Generate the build directory. 
 cmake_options=()
 cmake_options+=("-DCMAKE_CXX_COMPILER=$CXX")
 if [[ "${DEBUG:-0}" == "1" ]]; then
     cmake_options+=("-DCMAKE_BUILD_TYPE=Debug")
     cmake_options+=("--fresh")
 fi
-
-# Generate the build directory. 
 cmake "${cmake_options[@]}" -S "$NSB_ROOT" -B "$build_dir"
 
 # Build the code. 
-cmake --build "$build_dir"
+cmake_build_options=()
+if [[ "${DEBUG:-0}" == "1" ]]; then
+    cmake_build_options+=("--clean-first")
+else
+    cmake_build_options+=("--parallel $(nproc)")
+fi
+cmake --build "$build_dir" "${cmake_build_options[@]}"
 
 # Run the unit tests. 
 ctest --test-dir "$build_dir"
