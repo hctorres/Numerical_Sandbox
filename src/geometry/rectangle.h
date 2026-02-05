@@ -27,26 +27,26 @@ public:
 
     // Error checking
     // Check that opposite sides be parallel
-    if (!(line_ab.direction() == Line(d,c).direction())) {
+    if (!(line_ab.Direction() == Line(d,c).Direction())) {
       throw std::invalid_argument("Line ab and cd are not parallel; cannot form a rectangle");
     }
-    if (!(line_bc.direction() == Line(a,d).direction())) {
+    if (!(line_bc.Direction() == Line(a,d).Direction())) {
       throw std::invalid_argument("Line bc and da are not parallel; cannot form a rectangle");
     }
 
-    // Check that opposite sides are equal in length
-    if ( (line_ab.length() != line_cd.length()) || (line_bc.length() != line_da.length())) {
+    // Check that opposite sides are equal in Length
+    if ( (line_ab.Length() != line_cd.Length()) || (line_bc.Length() != line_da.Length())) {
       throw std::invalid_argument("Opposite sides of rectangle must be equal in length");
     }
 
     // Check that the sides have non-zero length
-    if (line_ab.length() == 0 || line_bc.length() == 0 || line_cd.length() == 0 || line_da.length() == 0 ) {
+    if (line_ab.Length() == 0 || line_bc.Length() == 0 || line_cd.Length() == 0 || line_da.Length() == 0 ) {
       throw std::invalid_argument("Cannot form rectangle with zero-length side");
     }
 
     // Check that adjacent sides are perpendicular
-    const std::array<double, N> ab_direction = line_ab.direction();
-    const std::array<double, N> bc_direction = line_bc.direction();
+    const std::array<double, N> ab_direction = line_ab.Direction();
+    const std::array<double, N> bc_direction = line_bc.Direction();
     const double dot_product = std::inner_product(ab_direction.begin(), ab_direction.end(), bc_direction.begin(), 0.0);
     if (std::abs(dot_product) > 1e-12) {
       throw std::invalid_argument("Adjacent sides ab and bc are not perpendicular; cannot form a rectangle");
@@ -54,11 +54,11 @@ public:
   }
 
   double Width() const {
-    return Line(a,b).length();
+    return Line(a,b).Length();
   }
 
   double Height() const {
-    return Line(b,c).length();
+    return Line(b,c).Length();
   }
 
   double Area() const {
@@ -70,8 +70,8 @@ public:
   std::array<double, 3> UnitNormal() const {
 
     // find the normal using cross product of ab and ad
-    const std::array<double, N> ab = Line(a,b).direction();
-    const std::array<double, N> ad = Line(a,d).direction();
+    const std::array<double, N> ab = Line(a,b).Direction();
+    const std::array<double, N> ad = Line(a,d).Direction();
 
     // lambda function to compute cross product
     auto cross_product = [](const std::array<double, 3>& u, const std::array<double, 3>& v) {

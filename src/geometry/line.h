@@ -22,10 +22,10 @@ public:
 
   Line(nsb::Vertex<N> start_vertex, nsb::Vertex<N> end_vertex);
 
-  double length() const;
+  double Length() const;
 
-  // Returns a unit vector as std::array<double, N> in the direction from start_ to end_
-  std::array<double, N> direction() const;
+  // Returns a unit vector as std::array<double, N> in the Direction from start_ to end_
+  std::array<double, N> Direction() const;
 
   nsb::Vertex<N> Start() const;
 
@@ -52,7 +52,7 @@ inline numerical_sandbox::Line<N>::Line(numerical_sandbox::Vertex<N> start_verte
     : start_(start_vertex), end_(end_vertex) {}
 
 template <std::size_t N>
-inline double numerical_sandbox::Line<N>::length() const {
+inline double numerical_sandbox::Line<N>::Length() const {
   if constexpr (N == 1) {
     return std::abs(end_.x() - start_.x());
   } else if constexpr (N == 2) {
@@ -68,9 +68,9 @@ inline double numerical_sandbox::Line<N>::length() const {
 }
 
 template <std::size_t N>
-inline std::array<double, N> numerical_sandbox::Line<N>::direction() const {
+inline std::array<double, N> numerical_sandbox::Line<N>::Direction() const {
   std::array<double, N> direction{};
-  double len = length();
+  double len = Length();
   if constexpr (N >= 1) direction[0] = (end_.x() - start_.x()) / len;
   if constexpr (N >= 2) direction[1] = (end_.y() - start_.y()) / len;
   if constexpr (N == 3) direction[2] = (end_.z() - start_.z()) / len;
