@@ -1,14 +1,5 @@
-#add_library(utils utils.h)
-#target_include_directories(utils INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+add_library(utils utils.h)
+target_include_directories(utils PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+set_target_properties(utils PROPERTIES LINKER_LANGUAGE CXX) # To avoid CMake warning about no language specified since this is a header-only library for now.
 
-add_executable(
-  utils_test
-  utils_test.cc
-)
-
-target_link_libraries(
-  utils_test
-  GTest::gtest_main
-)
-
-gtest_discover_tests(utils_test)
+add_gtest(utils_test.cpp)
