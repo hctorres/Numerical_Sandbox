@@ -9,7 +9,7 @@ using namespace numerical_sandbox;
 
 namespace nsb = numerical_sandbox;
 
-TEST(LineTest, Length1D) {
+TEST(Line, Length1D) {
   {
     nsb::Vertex<1> v1(1.0);
     nsb::Vertex<1> v2(3.0);
@@ -25,21 +25,21 @@ TEST(LineTest, Length1D) {
   }
 }
 
-TEST(LineTest, Length2D) {
+TEST(Line, Length2D) {
   nsb::Vertex<2> v1(0.0, 0.0);
   nsb::Vertex<2> v2(1.0, 1.0);
   nsb::Line<2> line(v1, v2);
   EXPECT_DOUBLE_EQ(line.Length(), sqrt(2.0));
 }
 
-TEST(LineTest, Length3D) {
+TEST(Line, Length3D) {
   nsb::Vertex<3> v1(0.0, 0.0, 0.0);
   nsb::Vertex<3> v2(1.0, 1.0, 1.0);
   nsb::Line<3> line(v1, v2);
   EXPECT_DOUBLE_EQ(line.Length(), sqrt(3.0));
 }
 
-TEST(LineTest, Direction1D) {
+TEST(Line, Direction1D) {
   {
     nsb::Vertex<1> v1(0.0);
     nsb::Vertex<1> v2(5.0);
@@ -59,7 +59,7 @@ TEST(LineTest, Direction1D) {
   }
 }
 
-TEST(LineTest, Direction2D) {
+TEST(Line, Direction2D) {
   nsb::Vertex<2> v1(0.0, 0.0);
   nsb::Vertex<2> v2(5.0, 5.0);
   nsb::Line<2> line(v1, v2);
@@ -68,7 +68,7 @@ TEST(LineTest, Direction2D) {
   EXPECT_NEAR(dir[1], 1.0 / std::sqrt(2.0), 1e-12);
 }
 
-TEST(LineTest, Direction3D) {
+TEST(Line, Direction3D) {
   nsb::Vertex<3> v1(0.0, 0.0, 0.0);
   nsb::Vertex<3> v2(5.0, 5.0, 5.0);
   nsb::Line<3> line(v1, v2);
@@ -78,7 +78,7 @@ TEST(LineTest, Direction3D) {
   EXPECT_NEAR(dir[2], 1.0 / std::sqrt(3.0), 1e-12);
 }
 
-TEST(LineTest, StartEnd) {
+TEST(Line, StartEnd) {
     nsb::Vertex<1> start(1.0);
     nsb::Vertex<1> end(3.0);
     nsb::Line<1> line(start, end);
@@ -86,7 +86,7 @@ TEST(LineTest, StartEnd) {
     EXPECT_EQ(line.End(), end);
 }
 
-TEST(LineTest, Vertices) {
+TEST(Line, Vertices) {
     nsb::Vertex<3> v1(1.0, 2.0, 3.0);
     nsb::Vertex<3> v2(3.0, 4.0, 5.0);
     nsb::Line<3> line(v1, v2);
@@ -96,7 +96,7 @@ TEST(LineTest, Vertices) {
     EXPECT_EQ(vertices.at(1), v2);
 }
 
-TEST (LineTest, Midpoint) {
+TEST (Line, Midpoint) {
     nsb::Vertex<3> v1(0.0, 0.0, 0.0);
     nsb::Vertex<3> v2(2.0, 2.0, 2.0);
     nsb::Line<3> line(v1, v2);

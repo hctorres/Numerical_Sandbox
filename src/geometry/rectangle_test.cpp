@@ -4,7 +4,7 @@
 
 using namespace numerical_sandbox;
 
-TEST(RectangleTest, Rectangle2D) {
+TEST(Rectangle, Rectangle2D) {
     // Test where everything works
     {
       Vertex<2> a(0.0, 0.0);
@@ -40,7 +40,7 @@ TEST(RectangleTest, Rectangle2D) {
     }   
 }
 
-TEST(RectangleTest, Rectangle3D) {
+TEST(Rectangle, Rectangle3D) {
     Vertex<3> a(0.0, 0.0, 0.0);
     Vertex<3> b(2.0, 0.0, 0.0);
     Vertex<3> c(2.0, 3.0, 0.0);
@@ -55,7 +55,7 @@ TEST(RectangleTest, Rectangle3D) {
     EXPECT_NEAR(normal[2], 1.0, 1e-12);
 }
 
-TEST(RectangleTest, Verticies) {
+TEST(Rectangle, Verticies) {
     Vertex<3> a(0.0, 0.0, 0.0);
     Vertex<3> b(2.0, 0.0, 0.0);
     Vertex<3> c(2.0, 3.0, 0.0);

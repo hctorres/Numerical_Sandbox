@@ -4,7 +4,7 @@
 
 using namespace numerical_sandbox;
 
-TEST(MeshTest, Vertex) {
+TEST(Vertex, Constructor) {
 
   Vertex<1> vertex_1d = Vertex<1>(1);
   Vertex<2> vertex_2d = Vertex<2>(1, 2);
@@ -13,7 +13,7 @@ TEST(MeshTest, Vertex) {
   SUCCEED();
 }
 
-TEST(MeshTest, VertexAccessors) {
+TEST(Vertex, Accessors) {
   {
     Vertex<1> vertex = Vertex<1>(1);
     EXPECT_EQ(vertex.x(), 1);
