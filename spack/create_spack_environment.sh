@@ -22,11 +22,11 @@ set -e  # Exit immediately if a command exits with a non-zero status
 set -u  # Treat expanding empty variables as an error
 
 if [[ -z "${NSB_ROOT:-}" ]]; then
-    echo "Error: TURBO_STACK_ROOT environment variable is not set. It should point to where you cloned the turbo-stack repository." >&2
+    echo "Error: NSB_ROOT environment variable is not set. It should point to where you cloned the numerical_sandbox repository." >&2
     exit 1
 fi
 if [[ ! -d "$NSB_ROOT" ]]; then
-    echo "Error: TURBO_STACK_ROOT environment variable does not point to a valid directory. It should point to where you cloned the turbo-stack repository." >&2
+    echo "Error: NSB_ROOT environment variable does not point to a valid directory. It should point to where you cloned the numerical_sandbox repository." >&2
     exit 1
 fi
 
