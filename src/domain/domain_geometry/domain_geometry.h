@@ -19,6 +19,38 @@ class DomainGeometry {
     const std::size_t spatial_dimension_;
 };
 
+template <std::size_t SpatialDimension>
+class StructuredDomainGeometry : public DomainGeometry<SpatialDimension> {
+ public:
+  virtual ~StructuredDomainGeometry() = default;
+
+ protected:
+    // Additional members for structured domain geometries can be added here
+};
+
+//template <>
+//class StructuredDomainGeometry<1> : public DomainGeometry<1> {
+// public:
+//  StructuredDomainGeometry(const double i_min, const double i_max) {
+//    if (i_max <= i_min) {
+//      throw std::invalid_argument("i_max must be greater than i_min.");
+//    }
+//
+//    i_min_ = i_min;
+//    i_max_ = i_max;
+//  };
+//
+//  virtual ~StructuredDomainGeometry() = default;
+//
+//  double IMin() const { return i_min_; }
+//  double IMax() const { return i_max_; }
+//
+// private:
+//  // 1D geometry members
+//  double i_min_, i_max_;
+//};
+
+
 //// Template-based StructuredDomain
 //template <std::size_t SpatialDimension>
 //class CartesianGeometry : public DomainGeometry<SpatialDimension> {
@@ -61,27 +93,6 @@ class DomainGeometry {
 //  private:
 //    double x_min_, x_max_, y_min_, y_max_, z_min_, z_max_;
 //    std::shared_ptr< Line<SpatialDimension> > geometry_;
-//};
-//
-//// 1D specialization
-//template <>
-//class CartesianGeometry<1> : public DomainGeometry<1> {
-// public:
-//  CartesianGeometry(const double x_min, const double x_max) : DomainGeometry<1>() {
-//    if (x_max <= x_min) {
-//      throw std::invalid_argument("x_max must be greater than x_min.");
-//    }
-//
-//    geometry_ = std::make_shared< Line<1> >(Vertex<1>(x_min), Vertex<1>(x_max));
-//  }
-//
-//  double XMin() const { return geometry_->Start().x(); }
-//  double XMax() const { return geometry_->End().x(); }
-//  double Length() const { return geometry_->Length(); }
-//
-// private:
-//  // 1D geometry and mesh members
-//  std::shared_ptr< Line<1> > geometry_;
 //};
 
 }  // namespace numerical_sandbox
