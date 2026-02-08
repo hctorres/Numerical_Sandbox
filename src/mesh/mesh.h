@@ -69,7 +69,6 @@ protected:
   std::array<std::size_t, SpatialDimension> n_cells_per_dim_;
 };
 
-// Template-based CartesianMesh
 template <std::size_t SpatialDimension>
 class CartesianMesh : public CartesianMeshBase<SpatialDimension>, public StructuredMesh<SpatialDimension> {
 public:
@@ -101,6 +100,53 @@ public:
     std::size_t NVert() const override final { return NVertX(); }
     std::size_t NFace() const override final { return NFaceX(); }
     std::size_t NCell() const override final { return NCellX(); }
+};
+
+template <std::size_t SpatialDimension>
+class UniformCartesianMesh : public CartesianMesh<SpatialDimension> {
+public:
+    UniformCartesianMesh(std::shared_ptr<CartesianGeometry<SpatialDimension>> geometry,
+                         const std::array<std::size_t, SpatialDimension>& n_cells)
+        : CartesianMesh<SpatialDimension>(geometry, n_cells) {}
+    virtual ~UniformCartesianMesh() = default;
+};
+
+template <>
+class UniformCartesianMesh<1> : public CartesianMesh<1> {
+public:
+    UniformCartesianMesh(std::shared_ptr<CartesianGeometry<1>> geometry, std::size_t n_cell_x)
+        : CartesianMesh<1>(geometry, n_cell_x) {}
+    virtual ~UniformCartesianMesh() = default;
+};  
+
+class UniformAxis {
+public:
+    UniformAxis(double min, double max, std::size_t n_steps) : min_(min), max_(max), n_steps_(n_steps) {
+        if (max <= min) {
+            throw std::invalid_argument("max must be greater than min.");
+        }
+        if (n_steps == 0) {
+            throw std::invalid_argument("n_steps must be greater than 0."); 
+        }
+    } 
+
+    std::size_t NumPoints() const { return n_steps_ + 1; }
+
+    double Point(std::size_t i) const {
+        if (!ValidIndex(i)) {
+            throw std::out_of_range("Index out of range.");
+        }
+        return min_ + i * StepSize();
+    }
+
+    double StepSize() const { return (max_ - min_) / n_steps_; }
+
+    bool ValidIndex(std::size_t i) const { return i <= n_steps_; }
+
+private:    
+    double min_;
+    double max_;
+    std::size_t n_steps_;
 };
 
 //// Template-based UniformCartesianMesh
