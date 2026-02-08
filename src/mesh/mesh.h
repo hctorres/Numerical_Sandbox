@@ -84,7 +84,14 @@ template <>
 class CartesianMesh<1> : public CartesianMeshBase<1>, public StructuredMesh<1> {
 public:
     CartesianMesh(std::shared_ptr<CartesianGeometry<1>> geometry, std::size_t n_cell_x)
-        : CartesianMeshBase<1>(geometry, std::array<std::size_t, 1>{n_cell_x}) {}
+        : CartesianMeshBase<1>(geometry, std::array<std::size_t, 1>{n_cell_x}) {
+        if (geometry == nullptr) {
+            throw std::invalid_argument("Geometry pointer cannot be null.");
+        }
+        if (n_cell_x == 0) {
+            throw std::invalid_argument("n_cell_x must be greater than 0.");
+        }
+    }
     virtual ~CartesianMesh() = default;
 
     std::size_t NCellX() const { return n_cells_per_dim_[0]; }
