@@ -68,6 +68,24 @@ TEST_F(UniformCartesianMesh1DTest, UniformNVert) {
     EXPECT_EQ(n_cells_x + 1, uniform_mesh.NVert());
 }
 
+TEST_F(UniformCartesianMesh1DTest, UniformNFace) {
+    EXPECT_EQ(n_cells_x + 1, uniform_mesh.NFaceX());
+    EXPECT_EQ(n_cells_x + 1, uniform_mesh.NFace());
+}
+
+TEST_F(UniformCartesianMesh1DTest, UniformNCell) {
+    EXPECT_EQ(n_cells_x, uniform_mesh.NCellX());
+    EXPECT_EQ(n_cells_x, uniform_mesh.NCell());
+}
+
+TEST_F(UniformCartesianMesh1DTest, UniformVertexCoordinates) {
+    const double dx = geometry->Length() / n_cells_x;
+    for (std::size_t i = 0; i <= n_cells_x; ++i) {
+        const double expected_x = geometry->XMin() + i * dx;
+        EXPECT_DOUBLE_EQ(expected_x, uniform_mesh.Vertex(i).x());
+    }
+}
+
 //##############################################################################
 // Axis tests
 //##############################################################################

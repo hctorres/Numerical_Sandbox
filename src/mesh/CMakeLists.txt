@@ -1,4 +1,8 @@
-add_gtest(mesh_test.cpp domain_geometry)
+
+add_gtest(uniform_axis_test.cpp)
+target_include_directories(uniform_axis_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
+add_gtest(mesh_test.cpp domain_geometry geometry)
 
 #add_library(Mesh 
 #            cartesian_axis.h

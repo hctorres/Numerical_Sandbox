@@ -5,7 +5,7 @@
 
 namespace numerical_sandbox {
 
-enum IndexType { Vertex, Cell };
+enum IndexType { VertexIndexType, CellIndexType };
 
 template <IndexType>
 class Index {
@@ -33,7 +33,7 @@ class Index {
 
 class CartesianAxis {
  public:
-  using VertexIndex = Index<IndexType::Vertex>;
+  using VertexIndex = Index<IndexType::VertexIndexType>;
 
   CartesianAxis(std::vector<double> verts);
 
