@@ -78,7 +78,12 @@ public:
 
     double Dx() const { return uniform_axes_[0].StepSize(); }
 
-    double Dx(std::size_t i) const { return Dx(); }
+    double Dx(std::size_t i) const { 
+        if (!ValidIndex(i)) {
+            throw std::out_of_range("Index out of range.");
+        }
+        return Dx(); 
+    }
 
 private:
     std::array<UniformAxis, 1> uniform_axes_;

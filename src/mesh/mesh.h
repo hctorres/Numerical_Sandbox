@@ -128,7 +128,50 @@ public:
     virtual ~UniformCartesianMesh() = default;
 
     GridPoint<1> Vertex(std::size_t i) const {
+        if (!ValidVertexIndex(i)) {
+            throw std::out_of_range("Index out of range.");
+        }
         return vertex_grid_.Point(i);
+    }
+
+    GridPoint<1> Face(std::size_t i) const {
+        if (!ValidFaceIndex(i)) {
+            throw std::out_of_range("Index out of range.");
+        }
+        return Vertex(i);
+    }
+
+    GridPoint<1> CellCenter(std::size_t i) const {
+        if (!ValidCellIndex(i)) {
+            throw std::out_of_range("Index out of range.");
+        }
+        return GridPoint<1>((Vertex(i).x + Vertex(i + 1).x)/2.0);
+    }
+
+    // Uniform grid spacing, so Dx is constant
+    double Dx() const {
+        return vertex_grid_.Dx();
+    }
+
+    // Should put this in non-uniform CartesianMesh specialization, but we can just return the uniform Dx for now
+    double Dx(std::size_t i) const {
+        if (!ValidCellIndex(i)) {
+            throw std::out_of_range("Index out of range.");
+        }
+        return vertex_grid_.Dx(i);
+    }
+
+    bool ValidVertexIndex(std::size_t i) const {
+        return vertex_grid_.ValidIndex(i);
+    }
+
+    bool ValidFaceIndex(std::size_t i) const {
+        // Vertices and faces are the same in 1D, so we can just check vertex index validity
+        return ValidVertexIndex(i);
+    }
+
+    bool ValidCellIndex(std::size_t i) const {
+        return ValidVertexIndex(i) && ValidVertexIndex(i + 1);
     }
 
 private:
