@@ -1,5 +1,5 @@
-#include "cartesian_geometry.h"
 #include "mesh.h"
+#include "cartesian_geometry.h"
 
 #include <gtest/gtest.h>
 
@@ -82,6 +82,6 @@ TEST_F(UniformCartesianMesh1DTest, UniformVertexCoordinates) {
     const double dx = geometry->Length() / n_cells_x;
     for (std::size_t i = 0; i <= n_cells_x; ++i) {
         const double expected_x = geometry->XMin() + i * dx;
-        EXPECT_DOUBLE_EQ(expected_x, uniform_mesh.Vertex(i).x());
+        EXPECT_DOUBLE_EQ(expected_x, uniform_mesh.Vertex(i).x);
     }
 }

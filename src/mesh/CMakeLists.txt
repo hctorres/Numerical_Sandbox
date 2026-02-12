@@ -1,4 +1,4 @@
-add_gtest(mesh_test.cpp domain_geometry geometry grid)
+add_gtest(mesh_test.cpp domain_geometry grid)
 
 #add_library(Mesh 
 #            cartesian_axis.h

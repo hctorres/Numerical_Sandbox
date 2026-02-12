@@ -1,7 +1,11 @@
 #pragma once
 
+#include <memory>
 #include "vertex.h"
-#include "uniform_axis.h"
+#include "grid.h"
+#include "grid_point.h"
+#include "cartesian_geometry.h"
+//#include "uniform_axis.h"
 
 namespace numerical_sandbox {
 
@@ -113,22 +117,22 @@ public:
         : CartesianMesh<SpatialDimension>(geometry, n_cells) {}
     virtual ~UniformCartesianMesh() = default;
 private:
-    std::array<UniformAxis, SpatialDimension> uniform_axes_;
+    UniformCartesianGrid<SpatialDimension> vertex_grid_;
 };
 
 template <>
 class UniformCartesianMesh<1> : public CartesianMesh<1> {
 public:
     UniformCartesianMesh(std::shared_ptr<CartesianGeometry<1>> geometry, std::size_t n_cell_x)
-        : CartesianMesh<1>(geometry, n_cell_x), uniform_axes_({UniformAxis(geometry->XMin(), geometry->XMax(), n_cell_x)}) {}
+        : CartesianMesh<1>(geometry, n_cell_x), vertex_grid_(geometry->XMin(), geometry->XMax(), n_cell_x) {}
     virtual ~UniformCartesianMesh() = default;
 
-    numerical_sandbox::Vertex<1> Vertex(std::size_t i) const {
-        return numerical_sandbox::Vertex<1>(uniform_axes_[0].Point(i));
+    GridPoint<1> Vertex(std::size_t i) const {
+        return vertex_grid_.Point(i);
     }
 
 private:
-    std::array<UniformAxis, 1> uniform_axes_;
+    UniformCartesianGrid<1> vertex_grid_;
 };
 
 //// Template-based UniformCartesianMesh

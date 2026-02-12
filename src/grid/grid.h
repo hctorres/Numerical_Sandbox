@@ -1,6 +1,8 @@
 #pragma once
 
+#include "grid_point.h"
 #include "uniform_axis.h"
+#include "grid_point.h"
 
 namespace numerical_sandbox {
 
