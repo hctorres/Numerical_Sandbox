@@ -51,3 +51,7 @@ TEST_F(UniformCartesianGrid1DTest, Point) {
     EXPECT_THROW(grid.Point(-1), std::out_of_range);
     EXPECT_THROW(grid.Point(n_steps_x + 1), std::out_of_range);
 }
+
+TEST_F(UniformCartesianGrid1DTest, NumPoints) {
+    EXPECT_EQ(n_steps_x + 1, grid.NumPoints());
+}

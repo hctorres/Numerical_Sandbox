@@ -12,7 +12,11 @@ class Grid {
   static_assert(SpatialDimension == 1 || SpatialDimension == 2 || SpatialDimension == 3, "Grid only supports dimensions 1, 2, or 3.");
  public:
   virtual ~Grid() = default;
+  //std::size_t SpatialDimension() const { return spatial_dimension_; }
+  virtual std::size_t NumPoints() const = 0;
 
+private:
+  static constexpr std::size_t spatial_dimension_ = SpatialDimension;
 };
 
 // Template-based StructuredGrid
@@ -84,6 +88,8 @@ public:
         }
         return Dx(); 
     }
+
+    std::size_t NumPoints() const override { return uniform_axes_[0].NumPoints(); }
 
 private:
     std::array<UniformAxis, 1> uniform_axes_;
