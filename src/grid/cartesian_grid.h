@@ -16,7 +16,6 @@ template <>
 class CartesianGrid<1> : public StructuredGrid<1> {
 public:
     virtual ~CartesianGrid() = default;
-
 };
 
 }  // namespace numerical_sandbox   

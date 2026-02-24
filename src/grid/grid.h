@@ -17,5 +17,16 @@ private:
   static constexpr std::size_t spatial_dimension_ = SpatialDimension;
 };
 
+// 1D specialization
+template <>
+class Grid<1> {
+ public:
+  Grid() = default;
+  virtual ~Grid() = default;
+
+  virtual GridPoint<1> Point(std::size_t i) const = 0;
+  virtual std::size_t NumPoints() const = 0;
+};
+
 
 }  // namespace numerical_sandbox   
