@@ -15,7 +15,14 @@ public:
 template <>
 class CartesianGrid<1> : public StructuredGrid<1> {
 public:
+    CartesianGrid(std::size_t num_points_i) : StructuredGrid<1>(num_points_i) {}
     virtual ~CartesianGrid() = default;
+
+    // CartesianGrid specific methods
+    std::size_t NumPointsX() const { return NumPointsI(); }
+
+    virtual double Dx(std::size_t i) const = 0;
+
 };
 
 }  // namespace numerical_sandbox   

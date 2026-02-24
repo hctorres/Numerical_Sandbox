@@ -25,6 +25,15 @@ protected:
     UniformCartesianGrid1DTest() : grid(x_min, x_max, n_steps_x) {}
 };
 
+TEST_F(UniformCartesianGrid1DTest, Grid) {
+    EXPECT_EQ(1, grid.GetSpatialDimension());
+    EXPECT_EQ(n_steps_x + 1, grid.NumPoints());
+}
+
+TEST_F(UniformCartesianGrid1DTest, StructuredGrid) {
+    EXPECT_EQ(n_steps_x + 1, grid.NumPointsI());
+}
+
 TEST_F(UniformCartesianGrid1DTest, ValidIndex) {
     for (std::size_t i = 0; i <= n_steps_x; ++i) {
         EXPECT_TRUE(grid.ValidIndex(i));
@@ -38,20 +47,16 @@ TEST_F(UniformCartesianGrid1DTest, Dx) {
 
     EXPECT_DOUBLE_EQ(expected_dx, grid.Dx());
 
-    for (std::size_t i = 0; i <= n_steps_x; ++i) {
+    for (std::size_t i = 0; i < (grid.NumPoints()-1); ++i) {
         EXPECT_DOUBLE_EQ(expected_dx, grid.Dx(i));
     }
 }
 
 TEST_F(UniformCartesianGrid1DTest, Point) {
-    for (std::size_t i = 0; i <= n_steps_x; ++i) {
+    for (std::size_t i = 0; i < grid.NumPoints(); ++i) {
         GridPoint<1> point = grid.Point(i);
         EXPECT_DOUBLE_EQ(x_min + i * (x_max - x_min) / n_steps_x, point.x);
     }
     EXPECT_THROW(grid.Point(-1), std::out_of_range);
     EXPECT_THROW(grid.Point(n_steps_x + 1), std::out_of_range);
-}
-
-TEST_F(UniformCartesianGrid1DTest, NumPoints) {
-    EXPECT_EQ(n_steps_x + 1, grid.NumPoints());
 }

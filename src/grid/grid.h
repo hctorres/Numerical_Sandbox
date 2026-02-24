@@ -10,7 +10,7 @@ class Grid {
   static_assert(SpatialDimension == 1 || SpatialDimension == 2 || SpatialDimension == 3, "Grid only supports dimensions 1, 2, or 3.");
  public:
   virtual ~Grid() = default;
-  //std::size_t SpatialDimension() const { return spatial_dimension_; }
+  constexpr std::size_t GetSpatialDimension() const { return spatial_dimension_; }
   virtual std::size_t NumPoints() const = 0;
 
 private:
@@ -24,8 +24,10 @@ class Grid<1> {
   Grid() = default;
   virtual ~Grid() = default;
 
-  virtual GridPoint<1> Point(std::size_t i) const = 0;
+  constexpr std::size_t GetSpatialDimension() const { return 1; }
   virtual std::size_t NumPoints() const = 0;
+  virtual GridPoint<1> Point(std::size_t i) const = 0;
+  virtual bool ValidIndex(std::size_t i) const = 0;
 };
 
 
