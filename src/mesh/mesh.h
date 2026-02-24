@@ -3,6 +3,7 @@
 #include <memory>
 #include "vertex.h"
 #include "grid.h"
+#include "uniform_cartesian_grid.h"
 #include "grid_point.h"
 #include "cartesian_geometry.h"
 //#include "uniform_axis.h"

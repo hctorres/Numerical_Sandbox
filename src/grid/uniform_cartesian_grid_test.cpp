@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "grid_point.h"
-#include "grid.h"
+#include "uniform_cartesian_grid.h"
 
 using namespace numerical_sandbox;
 
