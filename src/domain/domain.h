@@ -13,32 +13,31 @@ class Domain {
  public:
   virtual ~Domain() = default;
 
-  std::size_t SpatialDimension() const { return spatial_dimension_; }
+  constexpr std::size_t SpatialDimension() const { return spatial_dimension_; }
 
-  std::shared_ptr< Geometry<SpatialDimension> > Geometry() const { return geometry_; }
-  std::shared_ptr< Mesh<SpatialDimension> > Mesh() const { return mesh_; }
+  std::shared_ptr< DomainGeometry<SpatialDimension> > Geometry() const { return domain_geometry_; }
+  //std::shared_ptr< Mesh<SpatialDimension> > Mesh() const { return mesh_; }
 
   protected:
-    std::shared_ptr< Geometry<SpatialDimension> > geometry_;
-    std::shared_ptr< Mesh<SpatialDimension> > mesh_;
-    const std::size_t spatial_dimension_ = SpatialDimension;
+    std::shared_ptr< DomainGeometry<SpatialDimension> > domain_geometry_;
+    //std::shared_ptr< Mesh<SpatialDimension> > mesh_;
+    static constexpr std::size_t spatial_dimension_ = SpatialDimension;
 };
 
 // Template-based StructuredDomain
 template <std::size_t SpatialDimension>
 class StructuredDomain : public Domain<SpatialDimension> {
-  static_assert(SpatialDimension == 1 || SpatialDimension == 2 || SpatialDimension == 3, "StructuredDomain only supports dimensions 1, 2, or 3.");
   public:
     virtual ~StructuredDomain() = default;
 
-    std::shared_ptr< Geometry<SpatialDimension> > Geometry() const {
+    std::shared_ptr< StructuredDomainGeometry<SpatialDimension> > Geometry() const {
         return structured_geometry_;
     }
 
   protected:
     // Additional members for structured domains can be added here
-    std::shared_ptr< StructuredMesh<SpatialDimension> > structured_mesh_;
-    std::shared_ptr< Geometry<SpatialDimension> > structured_geometry_;
+    //std::shared_ptr< StructuredMesh<SpatialDimension> > structured_mesh_;
+    std::shared_ptr< StructuredDomainGeometry<SpatialDimension> > structured_geometry_;
 };
 
 // 1D specialization

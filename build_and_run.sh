@@ -1,6 +1,5 @@
 #!/bin/bash
 
-
 ###############################################################################
 # User Input
 ###############################################################################
@@ -55,6 +54,10 @@ fi
 # This could be done in a cleaner way. 
 # Maybe an environtment variable named NSB_SPACK_ENV could be set by in the shell environment via the .bashrc file, passed to the create_spack_environment.sh script to name the environment it creates, and used here to start the spack environment if we are not already in it.
 
+# Hack to load a more recent version of gcc. This is needed to compile the code with C++23 features.
+#spack load gcc@15.2.0%gcc@13.3.0
+spack load llvm@20.1.8+flang
+
 # Check that spack is installed
 if ! command -v spack &> /dev/null; then
     echo "Error: spack command not found. You need to have spack installed and in your path before running this script." >&2
@@ -67,6 +70,7 @@ else
     echo "Error: spack environment 'numerical_sandbox' not found. You need to create it before running this script." >&2
     exit 1
 fi
+
 
 ###############################################################################
 # Build, Test, and Run the Code

@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Hack to compile all of this with C++23 features. This is needed to compile the code with C++23 features.
+#spack load llvm@20.1.8+flang
+
 ###############################################################################
 # User Input
 ###############################################################################

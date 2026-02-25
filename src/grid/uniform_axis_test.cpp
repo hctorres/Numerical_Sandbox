@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "uniform_axis.h"
+#include <vector>
 
 using namespace numerical_sandbox;
 
@@ -39,4 +40,25 @@ TEST(UniformAxis, Coordinate) {
   EXPECT_DOUBLE_EQ(0.2, axis.Point(2));
   EXPECT_DOUBLE_EQ(0.5, axis.Point(5));
   EXPECT_DOUBLE_EQ(1.0, axis.Point(10));
+}
+
+TEST(UniformAxis, Indices) {
+    UniformAxis axis(0.0, 1.0, 10);
+    std::vector<std::size_t> expected_indices = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    //std::vector<std::size_t> actual_indices(axis.Indices().begin(), axis.Indices().end());
+    std::vector<std::size_t> actual_indices(std::from_range, axis.Indices());
+    EXPECT_EQ(expected_indices, actual_indices);
+}
+
+TEST(UniformAxis, Points) {
+    UniformAxis axis(0.0, 1.0, 10);
+    std::vector<double> expected_points = {0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0};
+    //std::vector<double> actual_points(axis.Points().begin(), axis.Points().end());
+    std::vector<double> actual_points(std::from_range, axis.Points());
+
+    constexpr double tol = 1e-12;
+    for (auto [expected, actual] : std::views::zip(expected_points, actual_points)) {
+        EXPECT_NEAR(expected, actual, tol);
+    }
+
 }

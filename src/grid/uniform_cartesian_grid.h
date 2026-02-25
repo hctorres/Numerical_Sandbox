@@ -21,7 +21,7 @@ public:
         : CartesianGrid<1>(n_steps_x+1), uniform_axes_({UniformAxis(x_min, x_max, n_steps_x)}) {}
 
     // Grid interface methods
-    GridPoint<1> Point(std::size_t i) const {
+    GridPoint<1> Point(std::size_t i) const override final{
         return GridPoint<1>(uniform_axes_[0].Point(i));
     }
 

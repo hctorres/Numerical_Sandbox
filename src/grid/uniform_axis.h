@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <stdexcept>
+#include <ranges>
 
 namespace numerical_sandbox {
 
@@ -29,6 +30,14 @@ public:
     double StepSize() const { return (max_ - min_) / n_steps_; }
 
     bool ValidIndex(std::size_t i) const { return i <= n_steps_; }
+
+    auto Indices() const {
+        return std::ranges::iota_view{std::size_t(0), NumPoints()};
+    }
+
+    auto Points() const {
+        return std::views::transform(Indices(), [this](std::size_t i) { return Point(i); });
+    }
 
 private:
     double min_, max_;
