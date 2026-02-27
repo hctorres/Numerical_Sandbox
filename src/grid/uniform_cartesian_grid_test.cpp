@@ -1,7 +1,10 @@
 #include <gtest/gtest.h>
 
+#include <ranges>
+
 #include "grid_point.h"
 #include "uniform_cartesian_grid.h"
+#include <numeric>
 
 using namespace numerical_sandbox;
 
@@ -59,4 +62,14 @@ TEST_F(UniformCartesianGrid1DTest, Point) {
     }
     EXPECT_THROW(grid.Point(-1), std::out_of_range);
     EXPECT_THROW(grid.Point(n_steps_x + 1), std::out_of_range);
+}
+
+TEST_F(UniformCartesianGrid1DTest, Indices) {
+    std::vector<std::size_t> expected_indices(n_steps_x + 1);
+    std::iota(expected_indices.begin(), expected_indices.end(), 0);
+
+    //std::vector<std::size_t> actual_indices(grid.Indices().begin(), grid.Indices().end());
+    std::vector<std::size_t> actual_indices(std::from_range, grid.Indices());
+
+    EXPECT_EQ(expected_indices, actual_indices);
 }

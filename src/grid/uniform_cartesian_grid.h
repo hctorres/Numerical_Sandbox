@@ -37,6 +37,15 @@ public:
     // UniformCartesianGrid specific methods
     double Dx() const { return uniform_axes_[0].StepSize(); }
 
+    auto Indices() const {
+        return uniform_axes_[0].Indices();
+    }
+
+    //auto Points() const {
+    //  return uniform_axes_[0].Points();
+    //}
+    
+
 private:
     std::array<UniformAxis, 1> uniform_axes_;
 };
