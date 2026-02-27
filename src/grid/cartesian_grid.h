@@ -25,4 +25,18 @@ public:
 
 };
 
+// 2D specialization
+template <>
+class CartesianGrid<2> : public StructuredGrid<2> {
+public:    CartesianGrid(std::size_t num_points_i, std::size_t num_points_j) : StructuredGrid<2>(num_points_i, num_points_j) {}
+    virtual ~CartesianGrid() = default;
+
+    // CartesianGrid specific methods
+    std::size_t NumPointsX() const { return NumPointsI(); }
+    std::size_t NumPointsY() const { return NumPointsJ(); } 
+
+    virtual double Dx(std::size_t i) const = 0;
+    virtual double Dy(std::size_t j) const = 0; 
+};
+
 }  // namespace numerical_sandbox   

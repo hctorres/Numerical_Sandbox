@@ -30,5 +30,19 @@ class Grid<1> {
   virtual bool ValidIndex(std::size_t i) const = 0;
 };
 
+// 2D specialization
+template <>
+class Grid<2> {
+ public:
+  Grid() = default;
+  virtual ~Grid() = default;
+
+  constexpr std::size_t GetSpatialDimension() const { return 2; }
+  virtual std::size_t NumPoints() const = 0;
+  // Mabybe add a way to get flat indexing for non-structured grids here? Or maybe just do that in unstructured grids?
+  //virtual GridPoint<2> Point(std::size_t i) const = 0;
+  //virtual bool ValidIndex(std::size_t i) const = 0;
+};
+
 
 }  // namespace numerical_sandbox   
