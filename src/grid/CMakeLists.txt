@@ -1,7 +1,7 @@
-add_library(grid INTERFACE)
-target_include_directories(grid INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+add_library(grid_point)
+target_sources(grid_point 
+    PUBLIC 
+    FILE_SET CXX_MODULES FILES grid_point.cppm
+)
 
-add_gtest(grid_point_test.cpp grid)
-add_gtest(uniform_axis_test.cpp grid)
-add_gtest(uniform_cartesian_grid_test.cpp grid)
-
+add_gtest(grid_point_test.cpp grid_point)

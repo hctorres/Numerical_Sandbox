@@ -9,6 +9,7 @@ spack:
   - googletest
   - doxygen +graphviz
   - hdf5
+  - ninja
   view: true
   concretizer:
     unify: true

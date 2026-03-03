@@ -78,6 +78,7 @@ fi
 
 # Generate the build directory. 
 cmake_options=()
+cmake_options+=(-G Ninja)
 cmake_options+=("-DCMAKE_CXX_COMPILER=$CXX")
 if [[ "${DEBUG:-0}" == "1" ]]; then
     cmake_options+=("-DCMAKE_BUILD_TYPE=Debug")

@@ -1,6 +1,6 @@
-#include <gtest/gtest.h>
+import grid_point;
 
-#include "grid_point.h"
+#include <gtest/gtest.h>
 
 using namespace numerical_sandbox;
 
