@@ -1,12 +1,17 @@
-#pragma once
+module;
+#include <array>
+#include <stdexcept>
+#include <ranges>
 
-#include "grid_point.h"
-#include "uniform_axis.h"
-#include "cartesian_grid.h"
+export module uniform_cartesian_grid;
+
+import grid_point;
+import uniform_axis;
+import cartesian_grid;
 
 namespace numerical_sandbox {
 
-template <std::size_t SpatialDimension>
+export template <std::size_t SpatialDimension>
 class UniformCartesianGrid : public CartesianGrid<SpatialDimension> {
 public:
     virtual ~UniformCartesianGrid() = default;
@@ -14,7 +19,7 @@ private:
     std::array<UniformAxis, SpatialDimension> uniform_axes_;
 };
 
-template <>
+export template <>
 class UniformCartesianGrid<1> : public CartesianGrid<1> {
 public:
     UniformCartesianGrid(const double x_min, const double x_max, const std::size_t n_steps_x)
@@ -51,7 +56,7 @@ private:
 };
 
 // 2D specialization
-template <>
+export template <>
 class UniformCartesianGrid<2> : public CartesianGrid<2> {
 public:
     UniformCartesianGrid(const double x_min, const double x_max, const std::size_t n_steps_x,

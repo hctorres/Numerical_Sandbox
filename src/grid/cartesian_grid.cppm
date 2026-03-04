@@ -1,18 +1,20 @@
-#pragma once
+module;
+#include <cstddef>
 
-#include "structured_grid.h"
-#include "grid_point.h"
+export module cartesian_grid;
+
+import structured_grid;
 
 namespace numerical_sandbox {
 
-template <std::size_t SpatialDimension>
+export template <std::size_t SpatialDimension>
 class CartesianGrid : public StructuredGrid<SpatialDimension> {
 public:
     virtual ~CartesianGrid() = default;
 };
 
 // 1D specialization
-template <>
+export template <>
 class CartesianGrid<1> : public StructuredGrid<1> {
 public:
     CartesianGrid(std::size_t num_points_i) : StructuredGrid<1>(num_points_i) {}
@@ -26,7 +28,7 @@ public:
 };
 
 // 2D specialization
-template <>
+export template <>
 class CartesianGrid<2> : public StructuredGrid<2> {
 public:    CartesianGrid(std::size_t num_points_i, std::size_t num_points_j) : StructuredGrid<2>(num_points_i, num_points_j) {}
     virtual ~CartesianGrid() = default;

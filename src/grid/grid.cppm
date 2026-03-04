@@ -1,11 +1,14 @@
-#pragma once
+module;
+#include <cstddef>
 
-#include "grid_point.h"
+export module grid;
+
+import grid_point;
 
 namespace numerical_sandbox {
 
 // Template-based Mesh
-template <std::size_t SpatialDimension>
+export template <std::size_t SpatialDimension>
 class Grid {
   static_assert(SpatialDimension == 1 || SpatialDimension == 2 || SpatialDimension == 3, "Grid only supports dimensions 1, 2, or 3.");
  public:
@@ -18,7 +21,7 @@ private:
 };
 
 // 1D specialization
-template <>
+export template <>
 class Grid<1> {
  public:
   Grid() = default;
@@ -31,7 +34,7 @@ class Grid<1> {
 };
 
 // 2D specialization
-template <>
+export template <>
 class Grid<2> {
  public:
   Grid() = default;
@@ -43,6 +46,5 @@ class Grid<2> {
   //virtual GridPoint<2> Point(std::size_t i) const = 0;
   //virtual bool ValidIndex(std::size_t i) const = 0;
 };
-
 
 }  // namespace numerical_sandbox   

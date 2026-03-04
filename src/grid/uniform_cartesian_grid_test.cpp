@@ -1,9 +1,9 @@
+import uniform_cartesian_grid;
+import grid_point;
+
 #include <gtest/gtest.h>
 
 #include <ranges>
-
-#include "grid_point.h"
-#include "uniform_cartesian_grid.h"
 #include <numeric>
 
 using namespace numerical_sandbox;
