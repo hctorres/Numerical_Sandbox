@@ -1,7 +1,9 @@
+import uniform_axis;
+
 #include <gtest/gtest.h>
 
-#include "uniform_axis.h"
 #include <vector>
+#include <ranges>
 
 using namespace numerical_sandbox;
 

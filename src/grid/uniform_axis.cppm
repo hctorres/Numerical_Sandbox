@@ -1,13 +1,14 @@
-#pragma once
-
+module;
 #include <cstddef>
 #include <stdexcept>
 #include <ranges>
 
+export module uniform_axis;
+
 namespace numerical_sandbox {
 
 // UniformAxis should be defined before UniformCartesianMesh and outside any class or template
-class UniformAxis {
+export class UniformAxis {
 public:
     UniformAxis(double min, double max, std::size_t n_steps) : min_(min), max_(max), n_steps_(n_steps) {
         if (max <= min) {
