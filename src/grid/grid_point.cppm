@@ -3,30 +3,30 @@ module;
 
 export module grid_point;
 
-export namespace numerical_sandbox {
+namespace numerical_sandbox {
 
-template <std::size_t SpatialDimension>
+export template <std::size_t SpatialDimension>
 class GridPoint {
   static_assert(SpatialDimension == 1 || SpatialDimension == 2 || SpatialDimension == 3, "Grid only supports dimensions 1, 2, or 3.");
  public:
   virtual ~GridPoint() = default;
 };
 
-template <>
+export template <>
 class GridPoint<1> {
  public:
   GridPoint(const double x) : x(x) {}
   double x;
 };
 
-template <>
+export template <>
 class GridPoint<2> {
  public:
   GridPoint(const double x, const double y) : x(x), y(y) {}
   double x, y;
 };
 
-template <>
+export template <>
 class GridPoint<3> {
  public:
   GridPoint(const double x, const double y, const double z) : x(x), y(y), z(z) {}
