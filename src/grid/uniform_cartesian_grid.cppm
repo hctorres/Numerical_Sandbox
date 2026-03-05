@@ -27,6 +27,9 @@ public:
 
     // Grid interface methods
     GridPoint<1> Point(std::size_t i) const override final{
+        if ( !ValidIndex(i) ) {
+            throw std::out_of_range("Index out of range.");
+        }
         return GridPoint<1>(uniform_axes_[0].Point(i));
     }
 
