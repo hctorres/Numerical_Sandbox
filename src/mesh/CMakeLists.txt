@@ -1,5 +1,14 @@
-add_gtest(mesh_test.cpp domain_geometry grid)
+add_library(mesh)
+target_sources(mesh 
+    PUBLIC 
+    FILE_SET CXX_MODULES FILES mesh.cppm structured_mesh.cppm cartesian_mesh.cppm uniform_cartesian_mesh.cppm
+)
+target_link_libraries(mesh PUBLIC grid)
 
+add_gtest(uniform_cartesian_mesh_test.cpp mesh grid)
+
+#add_gtest(mesh_test.cpp mesh domain_geometry grid)
+#
 #add_library(Mesh 
 #            cartesian_axis.h
 #            cartesian_axis.cc

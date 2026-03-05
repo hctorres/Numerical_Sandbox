@@ -1,7 +1,7 @@
 add_subdirectory(utils)
 add_subdirectory(geometry)
 add_subdirectory(grid)
-#add_subdirectory(mesh)
+add_subdirectory(mesh)
 #add_subdirectory(domain)
 #add_subdirectory(field)
 #add_subdirectory(graph)
