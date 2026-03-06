@@ -1,0 +1,67 @@
+import uniform_cartesian_mesh;
+import grid_point;
+
+#include <gtest/gtest.h>
+
+#include <ranges>
+#include <numeric>
+
+using namespace numerical_sandbox;
+
+TEST(UniformCartesianMesh, Constructor) {
+    const double x_min = 0.0;
+    const double x_max = 1.0;
+    const std::size_t n_cells = 10;
+
+    UniformCartesianMesh<1> mesh(x_min, x_max, n_cells);
+    
+    EXPECT_THROW(UniformCartesianMesh<1>(x_max, x_min, n_cells), std::invalid_argument);
+    EXPECT_THROW(UniformCartesianMesh<1>(x_min, x_max, 0), std::invalid_argument);
+}
+
+class UniformCartesianMesh1DTest : public ::testing::Test {
+protected:
+    const double x_min = 0.0;
+    const double x_max = 1.0;
+    const std::size_t n_cells = 15;
+    UniformCartesianMesh<1> mesh;
+    UniformCartesianMesh1DTest() : mesh(x_min, x_max, n_cells) {}
+};
+
+TEST_F(UniformCartesianMesh1DTest, Mesh) {
+    EXPECT_EQ(1, mesh.GetSpatialDimension());
+    EXPECT_EQ(n_cells, mesh.NCells());
+    EXPECT_EQ(n_cells + 1, mesh.NVerts());
+    EXPECT_EQ(n_cells + 1, mesh.NFaces());
+}
+
+TEST_F(UniformCartesianMesh1DTest, StructuredMesh) {
+    EXPECT_EQ(n_cells, mesh.NCellX());
+    EXPECT_EQ(n_cells + 1, mesh.NVertX());
+    EXPECT_EQ(n_cells + 1, mesh.NFaceX());
+
+    for (std::size_t i = 0; i < mesh.NCellX(); ++i) {
+        EXPECT_TRUE(mesh.ValidCellIndex(i));
+    }
+    EXPECT_FALSE(mesh.ValidCellIndex(mesh.NCells()));
+
+    for (std::size_t i = 0; i < mesh.NFaceX(); ++i) {
+        EXPECT_TRUE(mesh.ValidFaceIndex(i));
+    }
+    EXPECT_FALSE(mesh.ValidFaceIndex(mesh.NFaces()));
+
+    for (std::size_t i = 0; i < mesh.NVertX(); ++i) {
+        EXPECT_TRUE(mesh.ValidVertexIndex(i));
+    }
+    EXPECT_FALSE(mesh.ValidVertexIndex(mesh.NVerts()));
+
+}
+
+TEST_F(UniformCartesianMesh1DTest, Vertex) {
+    for (std::size_t i = 0; i <= n_cells; ++i) {
+        GridPoint<1> vertex = mesh.Vertex(i);
+        EXPECT_DOUBLE_EQ(x_min + i * (x_max - x_min) / n_cells, vertex.x);
+    }
+    EXPECT_THROW(mesh.Vertex(-1), std::out_of_range);
+    EXPECT_THROW(mesh.Vertex(n_cells + 1), std::out_of_range);
+}
