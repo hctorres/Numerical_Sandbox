@@ -34,20 +34,6 @@ if [[ ! -d "$NSB_ROOT" ]]; then
     exit 1
 fi
 
-if [[ -z "${CXX:-}" ]]; then
-    echo "Error: CXX environment variable is not set or is empty." >&2
-    exit 1
-fi
-if [[ ! -x "$(command -v $CXX)" ]]; then
-    echo "Error: CXX compiler at path '$CXX' is not executable." >&2
-    exit 1
-fi
-
-if [[ "${DEBUG:-0}" == "1" ]]; then
-    echo "NSB_ROOT is set to $NSB_ROOT"
-    echo "CXX compiler path is CXX=$CXX"
-fi
-
 ###############################################################################
 # Activate the spack environment
 ###############################################################################
@@ -56,7 +42,7 @@ fi
 
 # Hack to load a more recent version of gcc. This is needed to compile the code with C++23 features.
 #spack load gcc@15.2.0%gcc@13.3.0
-spack load llvm@20.1.8+flang
+#spack load llvm@20.1.8+flang
 
 # Check that spack is installed
 if ! command -v spack &> /dev/null; then
@@ -71,6 +57,14 @@ else
     exit 1
 fi
 
+if [[ -z "${CXX:-}" ]]; then
+    echo "Error: CXX environment variable is not set or is empty." >&2
+    exit 1
+fi
+if [[ ! -x "$(command -v $CXX)" ]]; then
+    echo "Error: CXX compiler at path '$CXX' is not executable." >&2
+    exit 1
+fi
 
 ###############################################################################
 # Build, Test, and Run the Code
@@ -96,7 +90,7 @@ fi
 cmake --build "$build_dir" "${cmake_build_options[@]}"
 
 # Run the unit tests. 
-ctest --test-dir "$build_dir"
+ctest --test-dir "$build_dir" --output-on-failure --parallel $(nproc)
 
 ## Run the examples. 
 #cd "$build_dir/src/examples"

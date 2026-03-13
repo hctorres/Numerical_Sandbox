@@ -5,11 +5,27 @@
 spack:
   # add package specs to the `specs` list
   specs:
-  - cmake
-  - googletest
-  - doxygen +graphviz
-  - hdf5
-  - ninja
+  - group: compiler
+    specs:
+    - "gcc@15.2:"
+  - group: apps
+    needs: [compiler]
+    specs:
+    - cmake
+    - ninja
+    - googletest
+    - doxygen +graphviz
+    - hdf5
+  packages:
+    c: 
+      prefer:
+      - "gcc@15.2:"
+    cxx:
+      prefer:
+      - "gcc@15.2:"
+    fortran:
+      prefer:
+      - "gcc@15.2:"
   view: true
   concretizer:
     unify: true

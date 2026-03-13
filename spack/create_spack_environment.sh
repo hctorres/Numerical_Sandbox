@@ -1,8 +1,5 @@
 #!/bin/bash
 
-# Hack to compile all of this with C++23 features. This is needed to compile the code with C++23 features.
-#spack load llvm@20.1.8+flang
-
 ###############################################################################
 # User Input
 ###############################################################################
@@ -54,20 +51,22 @@ fi
 if [[ "${DEBUG:-0}" == "1" ]]; then
     # Remove the existing environment if it already exists so we can start fresh.
     if spack env list | grep --word-regexp --quiet "$spack_environment_name"; then
-        spack env rm -f "$spack_environment_name" 
+        spack env rm --force "$spack_environment_name" 
     fi
 fi
 
 # Create the spack environment if it does not already exist.
-if ! spack env list | grep --word-regexp --quiet "$spack_environment_name"; then
-    if [[ "${DEBUG:-0}" == "1" ]]; then
-        echo "Going to use this spack environment config file as a starting point: $spack_environment_config_file"
-        cat $spack_environment_config_file
-    fi
-    spack env create "$spack_environment_name" "$spack_environment_config_file"
-fi
+#if ! spack env list | grep --word-regexp --quiet "$spack_environment_name"; then
+#    if [[ "${DEBUG:-0}" == "1" ]]; then
+#        echo "Going to use this spack environment config file as a starting point: $spack_environment_config_file"
+#        cat $spack_environment_config_file
+#    fi
+#    spack env create "$spack_environment_name" "$spack_environment_config_file"
+#fi
+#
+#spack env activate $spack_environment_name 
 
-spack env activate $spack_environment_name 
+spack env activate --create --envfile $spack_environment_config_file $spack_environment_name
 
 #if [[ "${DOXYGEN:-0}" == "1" ]]; then
 #    # Build doxygen with gcc when since generating our developer documentation is not performance critical and it may not build easily with other compilers.
@@ -86,7 +85,7 @@ if [[ "${DEBUG:-0}" == "1" ]]; then
     echo "Generating spack environment build graph in DOT format at: $graph_file"
     spack graph --dot --color > "$graph_file"
     if command -v dot &> /dev/null; then
-        dot -O -Tpng "$graph_file"
+        dot -O -Tsvg "$graph_file"
     fi
 else
     spack install
