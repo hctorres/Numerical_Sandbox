@@ -90,7 +90,7 @@ fi
 cmake --build "$build_dir" "${cmake_build_options[@]}"
 
 # Run the unit tests. 
-ctest --test-dir "$build_dir" --output-on-failure --parallel $(nproc)
+ctest --test-dir "$build_dir" --output-on-failure
 
 ## Run the examples. 
 #cd "$build_dir/src/examples"
