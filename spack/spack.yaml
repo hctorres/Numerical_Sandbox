@@ -7,7 +7,8 @@ spack:
   specs:
   - group: compiler
     specs:
-    - "gcc@15.2:"
+    - llvm
+    #- "gcc@15.2:"
   - group: apps
     needs: [compiler]
     specs:
@@ -19,13 +20,16 @@ spack:
   packages:
     c: 
       prefer:
-      - "gcc@15.2:"
+      - llvm
+      #- "gcc@15.2:"
     cxx:
       prefer:
-      - "gcc@15.2:"
+      - llvm
+      #- "gcc@15.2:"
     fortran:
       prefer:
-      - "gcc@15.2:"
+      - llvm
+      #- "gcc@15.2:"
   view: true
   concretizer:
     unify: true

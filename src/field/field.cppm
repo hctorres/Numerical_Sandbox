@@ -21,14 +21,14 @@ class Field {
   const std::string name;
   std::vector<T> data;
 
-  // Getter function for data access, can be bound to another object's method
-  std::function<T(std::size_t)> Location;
-
-  // Set the getter function
-  template <typename Callable>
-  void SetLocation(Callable&& func) {
-    Location = std::forward<Callable>(func);
-  }
+//  // Getter function for data access, can be bound to another object's method
+//  std::function<T(std::size_t)> Location;
+//
+//  // Set the getter function
+//  template <typename Callable>
+//  void SetLocation(Callable&& func) {
+//    Location = std::forward<Callable>(func);
+//  }
 
   // Example usage: T value = Location(index);
 
@@ -44,12 +44,12 @@ class Field<1, T> {
   const std::string name;
   std::vector<T> data;  
 
-  std::function<T(std::size_t)> Location;
+  // std::function<T(std::size_t)> Location;
 
-  template <typename Callable>
-  void SetLocation(Callable&& func) {
-    Location = std::forward<Callable>(func);
-  }
+  // template <typename Callable>
+  // void SetLocation(Callable&& func) {
+  //   Location = std::forward<Callable>(func);
+  // }
 
   bool operator==(const Field<1,T>&) const = default;
 };
