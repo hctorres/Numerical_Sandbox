@@ -19,7 +19,7 @@ private:
     std::array<UniformAxis, SpatialDimension> uniform_axes_;
 };
 
-export template <>
+template <>
 class UniformCartesianGrid<1> : public CartesianGrid<1> {
 public:
     UniformCartesianGrid(const double x_min, const double x_max, const std::size_t n_steps_x)
@@ -59,7 +59,7 @@ private:
 };
 
 // 2D specialization
-export template <>
+template <>
 class UniformCartesianGrid<2> : public CartesianGrid<2> {
 public:
     UniformCartesianGrid(const double x_min, const double x_max, const std::size_t n_steps_x,

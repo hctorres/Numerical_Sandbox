@@ -16,7 +16,7 @@ class StructuredGrid : public Grid<SpatialDimension> {
 };
 
 // 1D specialization
-export template <>
+template <>
 class StructuredGrid<1> : public Grid<1> {
  public:
   StructuredGrid(std::size_t num_points_i) : num_points_i_(num_points_i) {}
@@ -35,7 +35,7 @@ class StructuredGrid<1> : public Grid<1> {
 };
 
 // 2D specialization
-export template <>
+template <>
 class StructuredGrid<2> : public Grid<2> {
  public:
   StructuredGrid(std::size_t num_points_i, std::size_t num_points_j) : num_points_i_(num_points_i), num_points_j_(num_points_j) {}

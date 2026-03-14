@@ -2,8 +2,14 @@ module;
 #include <cstddef>
 #include <stdexcept>
 #include <ranges>
+#include <array> // dont need this
 
 export module uniform_axis;
+
+//import std;
+//import <cstddef>;
+//import <stdexcept>;
+//import <ranges>;
 
 namespace numerical_sandbox {
 

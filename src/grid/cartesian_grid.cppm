@@ -1,3 +1,4 @@
+
 module;
 #include <cstddef>
 
@@ -14,7 +15,7 @@ public:
 };
 
 // 1D specialization
-export template <>
+template <>
 class CartesianGrid<1> : public StructuredGrid<1> {
 public:
     CartesianGrid(std::size_t num_points_i) : StructuredGrid<1>(num_points_i) {}
@@ -28,7 +29,7 @@ public:
 };
 
 // 2D specialization
-export template <>
+template <>
 class CartesianGrid<2> : public StructuredGrid<2> {
 public:    CartesianGrid(std::size_t num_points_i, std::size_t num_points_j) : StructuredGrid<2>(num_points_i, num_points_j) {}
     virtual ~CartesianGrid() = default;

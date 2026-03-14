@@ -1,3 +1,4 @@
+
 module;
 #include <cstddef>
 
@@ -21,7 +22,7 @@ private:
 };
 
 // 1D specialization
-export template <>
+template <>
 class Grid<1> {
  public:
   Grid() = default;
@@ -34,7 +35,7 @@ class Grid<1> {
 };
 
 // 2D specialization
-export template <>
+template <>
 class Grid<2> {
  public:
   Grid() = default;

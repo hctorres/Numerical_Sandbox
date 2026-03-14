@@ -1,3 +1,4 @@
+
 module;
 #include <cstddef>
 
@@ -12,21 +13,21 @@ class GridPoint {
   virtual ~GridPoint() = default;
 };
 
-export template <>
+template <>
 class GridPoint<1> {
  public:
   GridPoint(const double x) : x(x) {}
   double x;
 };
 
-export template <>
+template <>
 class GridPoint<2> {
  public:
   GridPoint(const double x, const double y) : x(x), y(y) {}
   double x, y;
 };
 
-export template <>
+template <>
 class GridPoint<3> {
  public:
   GridPoint(const double x, const double y, const double z) : x(x), y(y), z(z) {}
