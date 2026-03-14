@@ -4,6 +4,7 @@ target_sources(mesh
     FILE_SET CXX_MODULES FILES mesh.cppm structured_mesh.cppm cartesian_mesh.cppm uniform_cartesian_mesh.cppm
 )
 target_link_libraries(mesh PUBLIC grid)
+set_strict_target_flags(mesh)
 
 add_gtest(uniform_cartesian_mesh_test.cpp mesh grid)
 

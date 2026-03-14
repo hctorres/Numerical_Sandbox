@@ -7,6 +7,8 @@ target_include_directories(Case PUBLIC "${PROJECT_SOURCE_DIR}/field")
 
 find_package(HDF5 REQUIRED COMPONENTS C)
 
+set_strict_target_flags(Case)
+
 target_include_directories(Case PRIVATE HDF5::HDF5)
 target_link_libraries(Case 
                       PRIVATE HDF5::HDF5
