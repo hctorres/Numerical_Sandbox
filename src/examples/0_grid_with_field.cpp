@@ -28,12 +28,23 @@ int main() {
 
   nsb::Field<1, double> field("field_name", {uniform_cartesian_grid.NumPoints()});
 
+  for (std::size_t i : uniform_cartesian_grid.Indices()) {
+    double x = uniform_cartesian_grid.Point(i).x;
+    field.data[i] = std::sin(x);  // Example: field value is sin(x) at each grid point.
+  }
+
   //// Associate each index in the fild with a value based on the grid point's x-coordinate.
   //for (std::size_t i = 0; i < uniform_cartesian_grid.NumPoints(); ++i) {
   //  double x = uniform_cartesian_grid.GetPoint(i).x;
   //  field.data[i] = std::sin(x);  // Example: field value is sin(x) at each grid point.
   //}
 
+  std::vector<double> x;
+  for (std::size_t i : uniform_cartesian_grid.Indices()) {
+    x.push_back(uniform_cartesian_grid.Point(i).x);
+  }
+
+  std::print("x = {}\n", x);
   std::print("field.data = {}\n", field.data);
 
   return 0;
