@@ -1,8 +1,10 @@
 module;
+#include <cstddef>
 #include <string>
 #include <array>
 #include <vector>
 #include <memory>
+#include <ranges>
 // #include <iostream>
 // #include <fstream>
 
@@ -44,12 +46,38 @@ class Field<1, T> {
   const std::string name;
   std::vector<T> data;  
 
+  auto Indices() const {
+      return std::ranges::iota_view{std::size_t(0), data.size()};
+  }
+
   // std::function<T(std::size_t)> Location;
 
   // template <typename Callable>
   // void SetLocation(Callable&& func) {
   //   Location = std::forward<Callable>(func);
   // }
+
+  std::size_t Size() const { return data.size(); }
+
+  // Non-const version for setting values
+  T& operator()(const size_t index) {
+      return data[index];
+  }
+  
+  // Const version for read-only access
+  const T& operator()(const size_t index) const {
+      return data[index];
+  }
+
+  // Non-const version for setting values
+  T& At(const size_t index) {
+      return data.at(index);
+  }
+  
+  // Const version for read-only access
+  const T& At(const size_t index) const {
+      return data.at(index);
+  }
 
   bool operator==(const Field<1,T>&) const = default;
 };

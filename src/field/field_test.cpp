@@ -4,40 +4,85 @@ import field;
 
 #include <string>
 #include <array>
+#include <ranges>
+#include <vector>
+#include <numeric>
 
 using namespace numerical_sandbox;
 
 TEST(Field, Constructor) {
 
   const std::string field_name = "field_name";
-  const std::array<std::size_t, 1> num_data = {10};
+  const std::array<std::size_t, 1> num_elements = {10};
 
-  Field<1,double> field(field_name, num_data);
+  Field<1,double> field(field_name, num_elements);
 
   EXPECT_EQ(field.name, field_name);
-  EXPECT_EQ(field.data.size(), num_data[0]);
+  EXPECT_EQ(field.data.size(), num_elements[0]);
 }
 
 class Field1DTest : public ::testing::Test {
 protected:
   const std::string field_name = "field_name";
-  const std::array<std::size_t, 1> num_data = {10};
-  Field<1,double> field = Field<1,double>("field_name", {10});
+  const std::array<std::size_t, 1> num_elements = {10};
+  Field<1,double> field = Field<1,double>(field_name, num_elements);
 };
 
 TEST_F(Field1DTest, Equal) {
-  Field<1,double> same_as_field(field_name, num_data);
+  const Field<1,double> same_as_field(field_name, num_elements);
   EXPECT_EQ(field, same_as_field);
 
   // Note: We cannot compare different types of fields, so we will not test that here.
   //Field<1,float>  different_type(field_name, num_data);
   //EXPECT_NE(field, different_type);
 
-  Field<1,double> different_name("some_different_name", num_data);
-  EXPECT_NE(field, different_name);
+  const Field<1,double> field_with_different_name("some_different_name", num_elements);
+  EXPECT_NE(field, field_with_different_name);
 
-  Field<1,double> different_number_of_elements(field_name, {num_data[0] + 1});
-  EXPECT_NE(field, different_number_of_elements);
+  const Field<1,double> field_with_different_number_of_elements(field_name, {num_elements[0] + 1});
+  EXPECT_NE(field, field_with_different_number_of_elements);
+}
+
+TEST_F(Field1DTest, Size) {
+  EXPECT_EQ(field.Size(), num_elements[0]);
+}
+
+TEST_F(Field1DTest, Indices) {
+  // Test that the Indices() method returns the correct range of indices.
+
+  //const std::vector<std::size_t> expected_indices = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+  std::vector<std::size_t> expected_indices(num_elements[0]);
+  std::iota(expected_indices.begin(), expected_indices.end(), 0);
+
+  const std::vector<std::size_t> actual_indices = std::vector<std::size_t>(std::from_range, field.Indices());
+
+  EXPECT_EQ(expected_indices, actual_indices);
+
+}
+
+TEST_F(Field1DTest, AccessOperator) {
+  // Test that we can set and get values using the operator().
+  for (std::size_t i : field.Indices()) {
+    field(i) = static_cast<double>(i);  // Set value at index i to i.
+  }
+
+  for (std::size_t i : field.Indices()) {
+    EXPECT_EQ(field(i), static_cast<double>(i));  // Check that the value at index i is correct.
+  }
+}
+
+TEST_F(Field1DTest, At) {
+  // Test that we can set and get values using the at() method.
+  for (std::size_t i : field.Indices()) {
+    field.At(i) = static_cast<double>(i);  // Set value at index i to i.
+  }
+
+  for (std::size_t i : field.Indices()) {
+    EXPECT_EQ(field.At(i), static_cast<double>(i));  // Check that the value at index i is correct.
+  }
+
+  // Test that out-of-range access throws an exception.
+  EXPECT_THROW(field.At(field.Size()), std::out_of_range);
 }
 
 //TEST_F(Field1DTest, SetLocation) {

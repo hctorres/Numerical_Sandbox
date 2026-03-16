@@ -54,9 +54,9 @@ TEST(UniformAxis, Indices) {
 
 TEST(UniformAxis, Points) {
     UniformAxis axis(0.0, 1.0, 10);
-    std::vector<double> expected_points = {0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0};
+    const std::vector<double> expected_points = {0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0};
     //std::vector<double> actual_points(axis.Points().begin(), axis.Points().end());
-    std::vector<double> actual_points(std::from_range, axis.Points());
+    const std::vector<double> actual_points(std::from_range, axis.Points());
 
     constexpr double tol = 1e-12;
     for (auto [expected, actual] : std::views::zip(expected_points, actual_points)) {

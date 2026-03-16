@@ -41,8 +41,7 @@ TEST_F(UniformCartesianGrid1DTest, Indices) {
     std::vector<std::size_t> expected_indices(n_steps_x + 1);
     std::iota(expected_indices.begin(), expected_indices.end(), 0);
 
-    //std::vector<std::size_t> actual_indices(grid.Indices().begin(), grid.Indices().end());
-    std::vector<std::size_t> actual_indices(std::from_range, grid.Indices());
+    const std::vector<std::size_t> actual_indices(std::from_range, grid.Indices());
     EXPECT_EQ(expected_indices, actual_indices);
 }
 
