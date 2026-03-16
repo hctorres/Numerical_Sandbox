@@ -36,7 +36,7 @@ class Field {
 };
 
 // 1D specialization
-export template <typename T>
+template <typename T>
 class Field<1, T> {
  public: 
   Field(const std::string field_name, const std::array<std::size_t, 1> num_data) : name(field_name), data(num_data[0]) {};

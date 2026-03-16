@@ -19,7 +19,7 @@ private:
 };
 
 // 1D specialization
-export template <>
+template <>
 class UniformCartesianMesh<1> : public CartesianMesh<1> {
 public:
     UniformCartesianMesh(double x_min, double x_max, std::size_t n_cell) : CartesianMesh<1>(n_cell), vertex_grid_(x_min, x_max, n_cell) {

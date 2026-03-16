@@ -18,7 +18,7 @@ private:
   static constexpr std::size_t spatial_dimension_ = SpatialDimension;
 };
 
-export template <>
+template <>
 class Mesh<1> {
  public:  
   virtual ~Mesh() = default;
