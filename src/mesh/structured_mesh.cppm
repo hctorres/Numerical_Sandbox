@@ -29,7 +29,7 @@ class StructuredMesh : public Mesh<SpatialDimension> {
 };
 
 // 1D specialization
-export template <>
+template <>
 class StructuredMesh<1> : public Mesh<1> {
  public:
   StructuredMesh(std::array<std::size_t, 1> num_cells_i) : num_cells_(num_cells_i) {}
