@@ -5,6 +5,7 @@ module;
 #include <vector>
 #include <memory>
 #include <ranges>
+#include <functional>
 // #include <iostream>
 // #include <fstream>
 
@@ -34,7 +35,11 @@ class Field {
 
   // Example usage: T value = Location(index);
 
-  bool operator==(const Field<SpatialDimension,T>&) const = default;
+  //bool operator==(const Field<SpatialDimension,T>&) const = default;
+  
+  bool operator==(const Field<1,T>& other) const {
+      return name == other.name && data == other.data;
+  }
 };
 
 // 1D specialization
@@ -50,12 +55,12 @@ class Field<1, T> {
       return std::ranges::iota_view{std::size_t(0), data.size()};
   }
 
-  // std::function<T(std::size_t)> Location;
+  std::function<T(std::size_t)> Location;
 
-  // template <typename Callable>
-  // void SetLocation(Callable&& func) {
-  //   Location = std::forward<Callable>(func);
-  // }
+  template <typename Callable>
+  void SetLocationFunction(Callable&& func) {
+    Location = std::forward<Callable>(func);
+  }
 
   std::size_t Size() const { return data.size(); }
 
@@ -79,7 +84,10 @@ class Field<1, T> {
       return data.at(index);
   }
 
-  bool operator==(const Field<1,T>&) const = default;
+  //bool operator==(const Field<1,T>&) const = default;
+  bool operator==(const Field<1,T>& other) const {
+      return name == other.name && data == other.data;
+  }
 };
 
 }  // namespace numerical_sandbox
