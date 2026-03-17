@@ -49,9 +49,15 @@ public:
         return uniform_axes_[0].Indices();
     }
 
-    auto Points() const {
-        return std::views::transform(Indices(), [this](std::size_t i) { return Point(i); });
-    }
+    //auto Points() const {
+    //    return std::views::transform(Indices(), [this](std::size_t i) { return Point(i); });
+    //}
+
+//    void WriteToFile(const std::string& filename) const {
+//        // Placeholder for a method that writes the grid points to a file.
+//        // This is just an example and does not perform any actual file I/O.
+//        std::vector<GridPoint<1>> points(std::from_range, Points());
+//    }
 
 private:
     std::array<UniformAxis, 1> uniform_axes_;
@@ -88,7 +94,6 @@ public:
     // UniformCartesianGrid specific methods
     double Dx() const { return uniform_axes_[0].StepSize(); }
     double Dy() const { return uniform_axes_[1].StepSize(); }
-
 
     auto IndicesX() const {
         return uniform_axes_[0].Indices();

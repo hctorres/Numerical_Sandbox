@@ -6,6 +6,7 @@ import field;
 #include <numbers>
 #include <vector>
 #include <print>
+#include <ranges>
 
 //template <std::size_t SpatialDimension, typename T>
 //void d_dx(const numerical_sandbox::Field<SpatialDimension, T>& field) {
@@ -28,15 +29,31 @@ int main() {
 
   nsb::Field<1, double> field("field_name", {uniform_cartesian_grid.NumPoints()});
 
-  for (std::size_t i : uniform_cartesian_grid.Indices()) {
-    double x = uniform_cartesian_grid.Point(i).x;
-    field.data[i] = std::sin(x);  // Example: field value is sin(x) at each grid point.
-  }
-
   //// Associate each index in the fild with a value based on the grid point's x-coordinate.
   //for (std::size_t i = 0; i < uniform_cartesian_grid.NumPoints(); ++i) {
   //  double x = uniform_cartesian_grid.GetPoint(i).x;
   //  field.data[i] = std::sin(x);  // Example: field value is sin(x) at each grid point.
+  //}
+
+  for (const std::size_t i : uniform_cartesian_grid.Indices()) {
+    const double x = uniform_cartesian_grid.Point(i).x;
+    field(i) = std::sin(x);  // Example: field value is sin(x) at each grid point.
+  }
+
+  //for (const auto&& [i, grid_point] : std::views::zip(uniform_cartesian_grid.Indices(), uniform_cartesian_grid.Points())) {
+  //  field(i) = std::sin(grid_point.x);  // Example: field value is sin(x) at each grid point.
+  //}
+
+  //for (auto&& [index, value] : std::views::enumerate(uniform_cartesian_grid.Points() | std::views::transform([](const auto& point) { return std::sin(point.x); }))) {
+  //    field(index) = value;  // Example: field value is sin(x) at each grid point.
+  //}
+
+  //// Zip indices and points together to set field values based on the grid points.
+  //for (auto [i, grid_point] : std::views::zip(uniform_cartesian_grid.Indices(), uniform_cartesian_grid.Points())) {
+  //  field(i) = std::sin(grid_point.x);  
+  //}
+  //for (const GridPoint<1>& grid_point : uniform_cartesian_grid.Points()) {
+  //  field.data[i] = std::sin(grid_point.x);  
   //}
 
   std::vector<double> x;
