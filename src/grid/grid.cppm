@@ -1,5 +1,6 @@
 module;
 #include <cstddef>
+#include <ranges>
 
 export module grid;
 
@@ -15,6 +16,7 @@ class Grid {
   virtual ~Grid() = default;
   constexpr std::size_t GetSpatialDimension() const { return spatial_dimension_; }
   virtual std::size_t NumPoints() const = 0;
+  //virtual std::ranges::any_view Indices() const = 0;  // Return a range of valid indices for the grid
 
 private:
   static constexpr std::size_t spatial_dimension_ = SpatialDimension;
@@ -31,6 +33,7 @@ class Grid<1> {
   virtual std::size_t NumPoints() const = 0;
   virtual GridPoint<1> Point(std::size_t i) const = 0;
   virtual bool ValidIndex(std::size_t i) const = 0;
+  //virtual auto Indices() const = 0;  // Return a range of valid indices for the grid
 };
 
 // 2D specialization
@@ -45,6 +48,7 @@ class Grid<2> {
   // Mabybe add a way to get flat indexing for non-structured grids here? Or maybe just do that in unstructured grids?
   //virtual GridPoint<2> Point(std::size_t i) const = 0;
   //virtual bool ValidIndex(std::size_t i) const = 0;
+  //virtual auto Indices() const = 0;  // Return a range of valid indices for the grid
 };
 
 }  // namespace numerical_sandbox   

@@ -24,12 +24,21 @@ protected:
     const double x_min = 0.0;
     const double x_max = 1.0;
     const std::size_t n_steps_x = 15;
-    UniformCartesianGrid<1> grid;
+    static constexpr size_t spatial_dimension = 1;
+    UniformCartesianGrid<spatial_dimension> grid;
+
     UniformCartesianGrid1DTest() : grid(x_min, x_max, n_steps_x) {}
+
+    GridPoint<1> ExpectedPoint(std::size_t i) const {
+        if (i > n_steps_x) {
+            throw std::out_of_range("Index out of range.");
+        }
+        return GridPoint<1>{x_min + i * (x_max - x_min) / n_steps_x};
+    }
 };
 
 TEST_F(UniformCartesianGrid1DTest, Grid) {
-    EXPECT_EQ(1, grid.GetSpatialDimension());
+    EXPECT_EQ(spatial_dimension, grid.GetSpatialDimension());
     EXPECT_EQ(n_steps_x + 1, grid.NumPoints());
 }
 
@@ -69,11 +78,26 @@ TEST_F(UniformCartesianGrid1DTest, Dx) {
 
 TEST_F(UniformCartesianGrid1DTest, Point) {
     for (auto i : grid.Indices()) {
-        GridPoint<1> point = grid.Point(i);
-        EXPECT_DOUBLE_EQ(x_min + i * (x_max - x_min) / n_steps_x, point.x);
+        const GridPoint<1> expected_point = ExpectedPoint(i);
+        const GridPoint<1> actual_point = grid.Point(i);
+        EXPECT_DOUBLE_EQ(expected_point.x, actual_point.x);
     }
     EXPECT_THROW(grid.Point(-1), std::out_of_range);
     EXPECT_THROW(grid.Point(n_steps_x + 1), std::out_of_range);
+}
+
+TEST_F(UniformCartesianGrid1DTest, Points) {
+
+    const std::vector<GridPoint<1>> expected_points =
+        std::views::iota(std::size_t{0}, n_steps_x + 1)
+        | std::views::transform([&](std::size_t i) { return ExpectedPoint(i); })
+        | std::ranges::to<std::vector<GridPoint<1>>>();
+
+    const std::vector<GridPoint<1>> actual_points(std::from_range, grid.Points());
+
+    for (auto [expected, actual] : std::views::zip(expected_points, actual_points)) {
+        EXPECT_DOUBLE_EQ(expected.x, actual.x);
+    }
 }
 
 
@@ -102,13 +126,25 @@ protected:
     const double y_min = 0.0;
     const double y_max = 1.0;
     const std::size_t n_steps_y = 20;
-    UniformCartesianGrid<2> grid;
+    static constexpr size_t spatial_dimension = 2;
+    UniformCartesianGrid<spatial_dimension> grid;
 
     UniformCartesianGrid2DTest() : grid(x_min, x_max, n_steps_x, y_min, y_max, n_steps_y) {}
+
+    GridPoint<spatial_dimension> ExpectedPoint(std::size_t i, std::size_t j) const {
+        if (i > n_steps_x) {
+            throw std::out_of_range("Index out of range.");
+        }
+        if (j > n_steps_y) {
+            throw std::out_of_range("Index out of range.");
+        }
+        return GridPoint<spatial_dimension>{x_min + i * (x_max - x_min) / n_steps_x,
+                                            y_min + j * (y_max - y_min) / n_steps_y};
+    }
 };
 
 TEST_F(UniformCartesianGrid2DTest, Grid) {
-    EXPECT_EQ(2, grid.GetSpatialDimension());
+    EXPECT_EQ(spatial_dimension, grid.GetSpatialDimension());
     EXPECT_EQ((n_steps_x + 1) * (n_steps_y + 1), grid.NumPoints());
 }
 
@@ -168,4 +204,17 @@ TEST_F(UniformCartesianGrid2DTest, DxDy) {
             EXPECT_THROW(grid.Dy(j), std::out_of_range);
         }
     }
+}
+
+TEST_F(UniformCartesianGrid2DTest, Point) {
+    for (auto [i, j] : grid.Indices()) {
+        const GridPoint<spatial_dimension> expected_point = ExpectedPoint(i, j);
+        const GridPoint<spatial_dimension> actual_point = grid.Point(i, j);
+        EXPECT_DOUBLE_EQ(expected_point.x, actual_point.x);
+        EXPECT_DOUBLE_EQ(expected_point.y, actual_point.y);
+    }
+    EXPECT_THROW(grid.Point(-1, 0), std::out_of_range);
+    EXPECT_THROW(grid.Point(n_steps_x + 1, 0), std::out_of_range);
+    EXPECT_THROW(grid.Point(0, -1), std::out_of_range);
+    EXPECT_THROW(grid.Point(0, n_steps_y + 1), std::out_of_range);
 }

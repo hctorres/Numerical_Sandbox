@@ -49,10 +49,9 @@ public:
         return uniform_axes_[0].Indices();
     }
 
-    //auto Points() const {
-    //  return uniform_axes_[0].Points();
-    //}
-    
+    auto Points() const {
+        return std::views::transform(Indices(), [this](std::size_t i) { return Point(i); });
+    }
 
 private:
     std::array<UniformAxis, 1> uniform_axes_;
@@ -90,9 +89,6 @@ public:
     double Dx() const { return uniform_axes_[0].StepSize(); }
     double Dy() const { return uniform_axes_[1].StepSize(); }
 
-    auto Indices() const {
-        return std::views::cartesian_product(uniform_axes_[0].Indices(), uniform_axes_[1].Indices());
-    }
 
     auto IndicesX() const {
         return uniform_axes_[0].Indices();
@@ -100,6 +96,10 @@ public:
 
     auto IndicesY() const {
         return uniform_axes_[1].Indices();
+    }
+
+    auto Indices() const {
+        return std::views::cartesian_product(IndicesX(), IndicesY());
     }
 
 private:
