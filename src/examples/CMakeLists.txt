@@ -2,7 +2,7 @@ add_executable(
   0_grid_with_field
   0_grid_with_field.cpp
 ) 
-target_link_libraries(0_grid_with_field
+target_link_libraries(0_grid_with_field PRIVATE
                       grid
                       field
                       )

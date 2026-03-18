@@ -46,9 +46,9 @@ TEST(UniformAxis, Coordinate) {
 
 TEST(UniformAxis, Indices) {
     UniformAxis axis(0.0, 1.0, 10);
-    std::vector<std::size_t> expected_indices = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    const std::vector<std::size_t> expected_indices = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
     //std::vector<std::size_t> actual_indices(axis.Indices().begin(), axis.Indices().end());
-    std::vector<std::size_t> actual_indices(std::from_range, axis.Indices());
+    const std::vector<std::size_t> actual_indices(std::from_range, axis.Indices());
     EXPECT_EQ(expected_indices, actual_indices);
 }
 

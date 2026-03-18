@@ -49,6 +49,7 @@ public:
         return uniform_axes_[0].Indices();
     }
 
+    // Problem to be solved with point functor but maybe for later
     //auto Points() const {
     //    return std::views::transform(Indices(), [this](std::size_t i) { return Point(i); });
     //}
