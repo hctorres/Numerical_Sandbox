@@ -1,4 +1,4 @@
-#include "vertex.h"
+import vertex;
 
 #include <gtest/gtest.h>
 

@@ -1,6 +1,8 @@
+import rectangle;
+import vertex;
+
+#include <stdexcept>
 #include <gtest/gtest.h>
-#include "rectangle.h"
-#include "vertex.h"
 
 using namespace numerical_sandbox;
 

@@ -1,9 +1,9 @@
+import line;
+import vertex;
+
 #include <array>
 #include <cmath>
 #include <gtest/gtest.h>
-
-#include "line.h"
-#include "vertex.h"
 
 using namespace numerical_sandbox;
 

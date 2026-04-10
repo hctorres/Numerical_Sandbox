@@ -15,7 +15,6 @@ spack:
     - cmake
     - ninja
     - googletest
-    - doxygen +graphviz
     - hdf5
   packages:
     c: 
