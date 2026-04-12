@@ -12,6 +12,7 @@ endif()
 
 enable_testing()
 find_package(GTest REQUIRED)
+find_package(HDF5 REQUIRED COMPONENTS C)
 
 #find_package(OpenMP REQUIRED)
 #get_property(all_targets GLOBAL PROPERTY TARGETS)

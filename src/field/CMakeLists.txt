@@ -1,10 +1,17 @@
 add_library(field)
-target_sources(field 
-    PUBLIC 
+target_sources(field
+    PUBLIC
     FILE_SET CXX_MODULES FILES field.cppm
 )
 set_strict_target_flags(field)
 
-#target_link_libraries(field PUBLIC something_else)
+add_library(field_io)
+target_sources(field_io
+    PUBLIC
+    FILE_SET CXX_MODULES FILES field_io.cppm
+)
+target_link_libraries(field_io PUBLIC field HDF5::HDF5)
+set_strict_target_flags(field_io)
 
 add_gtest(field_test.cpp field)
+add_gtest(field_io_test.cpp field_io)

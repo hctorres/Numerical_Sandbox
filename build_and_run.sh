@@ -92,14 +92,20 @@ cmake --build "$build_dir" "${cmake_build_options[@]}"
 # Run the unit tests. 
 ctest --test-dir "$build_dir" --output-on-failure
 
-## Run the examples. 
-#cd "$build_dir/src/examples"
+# Run the examples. 
+cd "$build_dir/src/examples"
 #if [[ -x "./0_structued_mesh" ]]; then
 #    ./0_structued_mesh
 #else
 #    echo "Error: 0_structued_mesh binary not found or not executable in $build_dir/src/examples." >&2
 #    exit 1
 #fi
+if [[ -x "./0_grid_with_field" ]]; then
+    ./0_grid_with_field
+else
+    echo "Error: 0_grid_with_field binary not found or not executable in $build_dir/src/examples." >&2
+    exit 1
+fi
 
 ###############################################################################
 # Build the Doxygen Documentation

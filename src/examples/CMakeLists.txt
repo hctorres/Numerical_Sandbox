@@ -5,6 +5,7 @@ add_executable(
 target_link_libraries(0_grid_with_field PRIVATE
                       grid
                       field
+                      field_io
                       )
 
 #add_executable(

@@ -30,5 +30,10 @@ spack:
       - llvm
       #- "gcc@15.2:"
   view: true
+  #view:
+  #  default:
+  #    root: .spack-env/view
+  #    exclude:
+  #      - llvm
   concretizer:
     unify: true

@@ -1,5 +1,6 @@
 import uniform_cartesian_grid;
 import field;
+import field_io;
 
 #include <cmath>
 #include <iostream>
@@ -96,6 +97,10 @@ int main() {
   
     std::chrono::duration<double> elapsed = end - start;
     std::cout << "d_dx(field) took " << elapsed.count() << " seconds.\n";
+  
+  // Write HDF5 output for testing
+  WriteHDF5(field, "field_output.h5");
+  WriteHDF5(df_dx, "d_dx_output.h5");
 
   // Generator for putting x values in a vector for printing. This is just an example and does not perform any actual computation.
   //std::vector<double> x(std::from_range, grid->Indices() | std::views::transform([grid](std::size_t i) { return grid->Point(i).x; }));
