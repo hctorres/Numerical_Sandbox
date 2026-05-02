@@ -35,7 +35,7 @@ numerical_sandbox::Field<SpatialDimension, T> d_dx(const numerical_sandbox::Fiel
     } else if (i == field.data.size() - 1) {
       return (field(field.data.size() - 1) - field(field.data.size() - 2)) / (field.Location(field.data.size() - 1) - field.Location(field.data.size() - 2));  // Backward difference approximation at the right boundary.
     } else {
-      return (field(i+1) - field(i-1)) / (2 * (field.Location(i+1) - field.Location(i-1)));  // Example: central difference approximation.
+      return (field(i+1) - field(i-1)) / (field.Location(i+1) - field.Location(i-1));  // Example: central difference approximation.
     }
   };
 
