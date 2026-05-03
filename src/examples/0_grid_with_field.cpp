@@ -1,6 +1,8 @@
 import uniform_cartesian_grid;
 import field;
 import field_io;
+import grid_io;
+import hdf5_helpers;
 
 #include <cmath>
 #include <iostream>
@@ -100,6 +102,7 @@ int main() {
   
   // Write HDF5 output for testing
   auto file_id = nsb::CreateHDF5("output.h5");
+  nsb::WriteHDF5(*grid, file_id, "grid");
   nsb::WriteHDF5(field, file_id, "fields");
   nsb::WriteHDF5(df_dx, file_id, "fields");
   nsb::CloseHDF5(file_id);

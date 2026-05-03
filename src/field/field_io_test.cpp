@@ -1,5 +1,6 @@
 import field_io;
 import field;
+import hdf5_helpers;
 
 #include <hdf5.h>
 #include <gtest/gtest.h>

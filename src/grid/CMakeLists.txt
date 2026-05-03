@@ -5,6 +5,15 @@ target_sources(grid
 )
 set_strict_target_flags(grid)
 
+add_library(grid_io)
+target_sources(grid_io
+    PUBLIC
+    FILE_SET CXX_MODULES FILES grid_io.cppm
+)
+target_link_libraries(grid_io PUBLIC grid hdf5_helpers)
+set_strict_target_flags(grid_io)
+
 add_gtest(grid_point_test.cpp grid)
 add_gtest(uniform_axis_test.cpp grid)
 add_gtest(uniform_cartesian_grid_test.cpp grid)
+add_gtest(grid_io_test.cpp grid_io)

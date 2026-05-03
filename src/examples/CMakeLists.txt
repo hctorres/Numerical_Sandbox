@@ -4,8 +4,10 @@ add_executable(
 ) 
 target_link_libraries(0_grid_with_field PRIVATE
                       grid
+                      grid_io
                       field
                       field_io
+                      hdf5_helpers
                       )
 
 #add_executable(
