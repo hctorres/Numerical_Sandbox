@@ -64,16 +64,31 @@ numerical_sandbox::Field<SpatialDimension, T> d_dx(const numerical_sandbox::Fiel
 int main() {
   namespace nsb = numerical_sandbox;
 
+  // Grid
   const double x_min = 0;
   const double x_max = 2 * std::numbers::pi;
   const std::size_t n_points = 100;
-  //const std::size_t n_points = 100000000;
 
+  // Time stepping
+  const double t_final = 1.0;
+  const double dt = 0.01;
+  const double c = 1.0;  // Example wave speed for a simple advection equation.
+
+  // IO
+  const size_t write_interval = 10;
+
+
+  /////////////////////////////////////////////////////////////////////////////
+  // Set up data structures
+  /////////////////////////////////////////////////////////////////////////////
   auto grid = std::make_shared<nsb::UniformCartesianGrid<1>>(x_min, x_max, n_points);
 
   nsb::Field<1, double> field("field_name", {grid->NumPoints()});
   field.SetLocationFunction([grid](std::size_t i) { return grid->Point(i).x; });
 
+  /////////////////////////////////////////////////////////////////////////////
+  // Initial Condition
+  /////////////////////////////////////////////////////////////////////////////
   //// Associate each index in the fild with a value based on the grid point's x-coordinate.
   //for (std::size_t i = 0; i < uniform_cartesian_grid.NumPoints(); ++i) {
   //  double x = uniform_cartesian_grid.GetPoint(i).x;
@@ -86,27 +101,61 @@ int main() {
   //}
 
   for (std::size_t i : field.Indices()) {
-    double x = field.Location(i);  // Get the x-coordinate corresponding to index i.
+    const double x = field.Location(i);  // Get the x-coordinate corresponding to index i.
     field(i) = std::sin(x);  // Example: field value is sin(x) at each grid point.
   }
 
-  //auto df_dx = d_dx(field);
-
-    //std::cout << "OpenMP max threads: " << omp_get_max_threads() << std::endl;
-    auto start = std::chrono::high_resolution_clock::now();
-    auto df_dx = d_dx(field);
-    auto end = std::chrono::high_resolution_clock::now();
+  auto start = std::chrono::high_resolution_clock::now();
+  auto df_dx = d_dx(field);
+  auto end = std::chrono::high_resolution_clock::now();
   
-    std::chrono::duration<double> elapsed = end - start;
-    std::cout << "d_dx(field) took " << elapsed.count() << " seconds.\n";
-  
-  // Write HDF5 output for testing
-  auto file_id = nsb::CreateHDF5("output.h5");
-  nsb::WriteHDF5(*grid, file_id, "grid");
-  nsb::WriteHDF5(field, file_id, "fields");
-  nsb::WriteHDF5(df_dx, file_id, "fields");
-  nsb::CloseHDF5(file_id);
+  std::chrono::duration<double> elapsed = end - start;
+  std::cout << "d_dx(field) took " << elapsed.count() << " seconds.\n";
 
+  /////////////////////////////////////////////////////////////////////////////
+  // Time stepping
+  /////////////////////////////////////////////////////////////////////////////
+  double t = 0.0;
+  size_t time_step = 0;
+
+  auto file_id = nsb::CreateHDF5File("output.h5");
+
+  auto grid_grp = nsb::CreateHDF5Group(file_id, "grid");
+  nsb::WriteHDF5(*grid, grid_grp);
+  nsb::CloseHDF5Group(grid_grp);
+
+  auto time_steps = nsb::CreateHDF5Group(file_id, "time_step");
+  {
+    // Write initial condition
+    auto step = nsb::CreateHDF5Group(time_steps, std::to_string(time_step));
+    nsb::WriteHDF5(field, step);
+    nsb::WriteHDF5Attribute(step, "time", t);
+    nsb::CloseHDF5Group(step);
+  }
+
+  while (t < t_final) {
+    auto df_dx = d_dx(field);  // Recompute the spatial derivative after updating the field.
+    // Example: simple forward Euler time stepping for an advection equation.
+    for (std::size_t i : field.Indices()) {
+      field(i) += -c * df_dx(i) * dt;  // Update field value based on its spatial derivative.
+    }
+    t += dt;
+    ++time_step;
+
+    if (time_step % write_interval == 0) {
+      auto step = nsb::CreateHDF5Group(time_steps, std::to_string(time_step));
+      nsb::WriteHDF5(field, step);
+      nsb::WriteHDF5Attribute(step, "time", t);
+      nsb::CloseHDF5Group(step);
+    }
+  }
+
+  nsb::CloseHDF5Group(time_steps);
+  nsb::CloseHDF5File(file_id);
+
+  /////////////////////////////////////////////////////////////////////////////
+  // Post run printout - just an example of how to access the data in the field and print it out.
+  /////////////////////////////////////////////////////////////////////////////
   // Generator for putting x values in a vector for printing. This is just an example and does not perform any actual computation.
   //std::vector<double> x(std::from_range, grid->Indices() | std::views::transform([grid](std::size_t i) { return grid->Point(i).x; }));
 

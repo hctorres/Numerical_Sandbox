@@ -77,9 +77,11 @@ TEST_F(GridIOTest, Write1DGridDataRoundTrips) {
 TEST_F(GridIOTest, Write1DGridToGroup) {
   UniformCartesianGrid<1> grid(0.0, 1.0, 10);
 
-  hid_t file_id = CreateHDF5(test_file);
-  WriteHDF5(grid, file_id, "grid");
-  CloseHDF5(file_id);
+  hid_t file_id = CreateHDF5File(test_file);
+  hid_t group_id = CreateHDF5Group(file_id, "grid");
+  WriteHDF5(grid, group_id);
+  CloseHDF5Group(group_id);
+  CloseHDF5File(file_id);
 
   file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
   EXPECT_GT(H5Lexists(file_id, "grid", H5P_DEFAULT), 0);
@@ -163,9 +165,11 @@ TEST_F(GridIOTest, Write2DGridDataRoundTrips) {
 TEST_F(GridIOTest, Write2DGridToGroup) {
   UniformCartesianGrid<2> grid(0.0, 1.0, 3, 0.0, 1.0, 4);
 
-  hid_t file_id = CreateHDF5(test_file);
-  WriteHDF5(grid, file_id, "grid");
-  CloseHDF5(file_id);
+  hid_t file_id = CreateHDF5File(test_file);
+  hid_t group_id = CreateHDF5Group(file_id, "grid");
+  WriteHDF5(grid, group_id);
+  CloseHDF5Group(group_id);
+  CloseHDF5File(file_id);
 
   file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
   EXPECT_GT(H5Lexists(file_id, "grid", H5P_DEFAULT), 0);

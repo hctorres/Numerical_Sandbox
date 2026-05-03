@@ -76,7 +76,7 @@ TEST_F(FieldIOTest, DataRoundTrips) {
 
 TEST_F(FieldIOTest, CreateThrowsOnBadPath) {
   const auto bad_path = std::filesystem::temp_directory_path() / "definitely_nonexistent_dir_xyz123" / "out.h5";
-  EXPECT_THROW(CreateHDF5(bad_path), std::runtime_error);
+  EXPECT_THROW(CreateHDF5File(bad_path), std::runtime_error);
 }
 
 TEST_F(FieldIOTest, ThrowsOnBadPath) {
@@ -85,14 +85,18 @@ TEST_F(FieldIOTest, ThrowsOnBadPath) {
   EXPECT_THROW(WriteHDF5(field, bad_path), std::runtime_error);
 }
 
-TEST_F(FieldIOTest, WriteToOpenFileWithGroup) {
+TEST_F(FieldIOTest, WriteToGroup) {
   const std::size_t n = 5;
   Field<1, double> field("test_field", {n});
-  for (std::size_t i = 0; i < n; ++i) field(i) = static_cast<double>(i);
+  for (std::size_t i = 0; i < n; ++i) {
+    field(i) = static_cast<double>(i);
+  }
 
-  hid_t file_id = CreateHDF5(test_file);
-  WriteHDF5(field, file_id, "fields");
-  CloseHDF5(file_id);
+  hid_t file_id = CreateHDF5File(test_file);
+  hid_t group_id = CreateHDF5Group(file_id, "fields");
+  WriteHDF5(field, group_id);
+  CloseHDF5Group(group_id);
+  CloseHDF5File(file_id);
 
   file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
   EXPECT_GT(H5Lexists(file_id, "fields", H5P_DEFAULT), 0);
@@ -100,7 +104,7 @@ TEST_F(FieldIOTest, WriteToOpenFileWithGroup) {
   H5Fclose(file_id);
 }
 
-TEST_F(FieldIOTest, MultipleFieldsSameGroupSameFile) {
+TEST_F(FieldIOTest, MultipleFieldsSameGroup) {
   const std::size_t n = 5;
   Field<1, double> field_a("test_field_1", {n});
   Field<1, double> field_b("test_field_2", {n});
@@ -109,10 +113,12 @@ TEST_F(FieldIOTest, MultipleFieldsSameGroupSameFile) {
     field_b(i) = static_cast<double>(i) * 2.0;
   }
 
-  hid_t file_id = CreateHDF5(test_file);
-  WriteHDF5(field_a, file_id, "fields");
-  WriteHDF5(field_b, file_id, "fields");
-  CloseHDF5(file_id);
+  hid_t file_id = CreateHDF5File(test_file);
+  hid_t group_id = CreateHDF5Group(file_id, "fields");
+  WriteHDF5(field_a, group_id);
+  WriteHDF5(field_b, group_id);
+  CloseHDF5Group(group_id);
+  CloseHDF5File(file_id);
 
   file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
   EXPECT_GT(H5Lexists(file_id, "fields/test_field_1", H5P_DEFAULT), 0);
