@@ -125,28 +125,30 @@ int main() {
   nsb::CloseHDF5Group(grid_grp);
 
   auto time_steps = nsb::CreateHDF5Group(file_id, "time_step");
-  {
-    // Write initial condition
+
+  auto WriteTimeStep2HDF5 = [&time_steps](const nsb::Field<1, double>& field, const size_t time_step, const double t) {
     auto step = nsb::CreateHDF5Group(time_steps, std::to_string(time_step));
     nsb::WriteHDF5(field, step);
+    nsb::WriteHDF5Attribute(step, "time_step", time_step);
     nsb::WriteHDF5Attribute(step, "time", t);
     nsb::CloseHDF5Group(step);
-  }
+  };
+  // Write the initial condition to HDF5 before starting the time stepping loop.
+  WriteTimeStep2HDF5(field, time_step, t);
+
 
   while (t < t_final) {
+    t += dt;
+    ++time_step;
+
     auto df_dx = d_dx(field);  // Recompute the spatial derivative after updating the field.
     // Example: simple forward Euler time stepping for an advection equation.
     for (std::size_t i : field.Indices()) {
       field(i) += -c * df_dx(i) * dt;  // Update field value based on its spatial derivative.
     }
-    t += dt;
-    ++time_step;
 
     if (time_step % write_interval == 0) {
-      auto step = nsb::CreateHDF5Group(time_steps, std::to_string(time_step));
-      nsb::WriteHDF5(field, step);
-      nsb::WriteHDF5Attribute(step, "time", t);
-      nsb::CloseHDF5Group(step);
+      WriteTimeStep2HDF5(field, time_step, t);
     }
   }
 

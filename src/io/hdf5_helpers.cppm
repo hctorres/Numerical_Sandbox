@@ -14,7 +14,8 @@ export template <typename T>
 hid_t NativeHDF5Type() {
     if constexpr (std::is_same_v<T, double>) return H5T_NATIVE_DOUBLE;
     else if constexpr (std::is_same_v<T, float>)  return H5T_NATIVE_FLOAT;
-    else if constexpr (std::is_same_v<T, int>)    return H5T_NATIVE_INT;
+    else if constexpr (std::is_same_v<T, int>)         return H5T_NATIVE_INT;
+    else if constexpr (std::is_same_v<T, std::size_t>) return H5T_NATIVE_UINT64;
     else static_assert(sizeof(T) == 0, "Unsupported scalar type for HDF5 output");
 }
 
