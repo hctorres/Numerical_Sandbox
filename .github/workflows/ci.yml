@@ -9,19 +9,30 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    permissions:
-      packages: read
     container:
-      image: ghcr.io/hctorres/numerical-sandbox:ubuntu-apt
-      credentials:
-        username: ${{ github.actor }}
-        password: ${{ secrets.GITHUB_TOKEN }}
+      image: ubuntu:26.04
     defaults:
       run:
         shell: bash -elo pipefail {0}
     steps:
+      - name: Install deps
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            git \
+            clang-21 \
+            g++-15 \
+            cmake \
+            ninja-build \
+            libhdf5-dev \
+            libgtest-dev
       - uses: actions/checkout@v6
       - name: Build and Test
+        env:
+          CC: clang-21
+          CXX: clang++-21
         run: |
           export NSB_ROOT=$GITHUB_WORKSPACE
           bash build_and_run.sh
