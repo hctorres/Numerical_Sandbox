@@ -1,0 +1,16 @@
+# Lean apt-based CI container for Numerical-Sandbox.
+#
+# This is a stopgap container until the spack-based image in spack/ is working
+
+FROM ubuntu:26.04
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        clang-21 \
+        g++-15 \
+        cmake \
+        ninja-build \
+        libhdf5-dev \
+        libgtest-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV CC=clang-21 CXX=clang++-21

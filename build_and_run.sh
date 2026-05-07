@@ -35,27 +35,11 @@ if [[ ! -d "$NSB_ROOT" ]]; then
 fi
 
 ###############################################################################
-# Activate the spack environment
+# Check that the build environment is set up
 ###############################################################################
-# This could be done in a cleaner way. 
-# Maybe an environtment variable named NSB_SPACK_ENV could be set by in the shell environment via the .bashrc file, passed to the create_spack_environment.sh script to name the environment it creates, and used here to start the spack environment if we are not already in it.
-
-# Hack to load a more recent version of gcc. This is needed to compile the code with C++23 features.
-#spack load gcc@15.2.0%gcc@13.3.0
-#spack load llvm@20.1.8+flang
-
-# Check that spack is installed
-if ! command -v spack &> /dev/null; then
-    echo "Error: spack command not found. You need to have spack installed and in your path before running this script." >&2
-    exit 1
-fi
-
-if spack env list | grep --word-regexp --quiet "numerical_sandbox"; then
-    spack env activate numerical_sandbox
-else
-    echo "Error: spack environment 'numerical_sandbox' not found. You need to create it before running this script." >&2
-    exit 1
-fi
+# This script assumes the build environment is already active (CXX is set,
+# cmake/ninja are on PATH). For local development, use local_build_and_run.sh
+# which activates the spack environment first.
 
 if [[ -z "${CXX:-}" ]]; then
     echo "Error: CXX environment variable is not set or is empty." >&2
