@@ -21,6 +21,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
+            ca-certificates \
             git \
             clang-21 \
             g++-15 \

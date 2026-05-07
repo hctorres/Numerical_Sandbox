@@ -8,6 +8,8 @@ FROM ubuntu:26.04
 LABEL org.opencontainers.image.source=https://github.com/hctorres/numerical-sandbox
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        git \
         clang-21 \
         g++-15 \
         cmake \
