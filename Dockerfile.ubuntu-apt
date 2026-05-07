@@ -4,6 +4,9 @@
 
 FROM ubuntu:26.04
 
+# Links the GHCR package to this repo so a workflow's GITHUB_TOKEN can pull it.
+LABEL org.opencontainers.image.source=https://github.com/hctorres/numerical-sandbox
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
         clang-21 \
         g++-15 \
