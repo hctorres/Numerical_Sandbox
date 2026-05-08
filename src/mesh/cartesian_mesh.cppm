@@ -14,7 +14,7 @@ public:
 };
 
 // 1D specialization
-export template <>
+template <>
 class CartesianMesh<1> : public StructuredMesh<1> {
 public:
     CartesianMesh(std::size_t num_points_i) : StructuredMesh<1>(num_points_i) {}
