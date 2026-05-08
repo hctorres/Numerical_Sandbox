@@ -1,0 +1,28 @@
+name: CI (Spack Container)
+
+on:
+  workflow_dispatch:
+  # Re-enable once the GHCR package is linked to this repo (Package settings ->
+  # Manage Actions access) so GITHUB_TOKEN can pull the image.
+  #push:
+  #pull_request:
+  #  branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash -elo pipefail {0}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build and Test
+        run: |
+          . /activate.sh
+          export NSB_ROOT=$GITHUB_WORKSPACE
+          bash build_and_run.sh
