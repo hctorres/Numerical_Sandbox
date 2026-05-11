@@ -1,0 +1,21 @@
+spack:
+  specs:
+  - group: compiler
+    specs:
+    - llvm@21
+  - group: apps
+    needs: [compiler]
+    specs:
+    - cmake
+    - ninja
+    - googletest
+    - hdf5
+  packages:
+    all:
+      prefer:
+        - "%[when=%c]c=llvm@21 %[when=%cxx]cxx=llvm@21"
+    llvm:
+      buildable: false
+  view: true
+  concretizer:
+    unify: true

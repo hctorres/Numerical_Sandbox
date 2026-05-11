@@ -1,0 +1,57 @@
+ARG BASE_IMAGE=ubuntu:26.04
+FROM ${BASE_IMAGE}
+
+# Install dependencies for Spack
+RUN apt-get update && \
+    apt-get install -y file bzip2 ca-certificates g++ gcc gfortran git gzip lsb-release patch python3 tar unzip xz-utils zstd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Spack
+ENV SPACK_ROOT=/opt/spack
+RUN git clone --depth=1 https://github.com/spack/spack.git ${SPACK_ROOT}
+
+# Install the toolchain for our NSB build (apt-packaged clang-21 / llvm-21 / lld-21).
+# Kept separate from the spack apt-deps install above so the two concerns stay distinct.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends clang-21 llvm-21 lld-21 libclang-rt-21-dev \
+    && ln -sf /usr/bin/clang-21 /usr/bin/clang \
+    && ln -sf /usr/bin/clang++-21 /usr/bin/clang++ \
+    && rm -rf /var/lib/apt/lists/*
+
+# Register the apt-installed compilers (gcc bootstrap + clang-21 as an llvm
+# external so spack doesn't rebuild llvm from source) and constrain
+# target=x86_64 so binaries run on any CI runner (no AVX-512).
+RUN . ${SPACK_ROOT}/share/spack/setup-env.sh \
+    && spack compiler find \
+    && spack external find llvm \
+    && spack config --scope=site add "packages:all:target:[x86_64]"
+
+# Install the Spack environment. Compiler choice, env packages, require:
+# constraints, and CC/CXX exports all live in the env yaml.
+ARG SPACK_ENVIRONMENT_CONFIG_FILE=spack.yaml
+COPY ${SPACK_ENVIRONMENT_CONFIG_FILE} /${SPACK_ENVIRONMENT_CONFIG_FILE}
+
+ARG SPACK_ENVIRONMENT_NAME
+ENV SPACK_ENVIRONMENT_NAME=${SPACK_ENVIRONMENT_NAME}
+
+RUN . ${SPACK_ROOT}/share/spack/setup-env.sh \
+    && spack env activate --create --envfile /$SPACK_ENVIRONMENT_CONFIG_FILE $SPACK_ENVIRONMENT_NAME \
+    && spack concretize \
+    && spack install --fail-fast \
+    && rm /${SPACK_ENVIRONMENT_CONFIG_FILE}
+
+# Create an activation script to activate the Spack environment when the container is run
+RUN . ${SPACK_ROOT}/share/spack/setup-env.sh \
+    && echo ". ${SPACK_ROOT}/share/spack/setup-env.sh" > /activate.sh \
+    && spack env activate --sh $SPACK_ENVIRONMENT_NAME >> /activate.sh
+
+# Create an entrypoint script to source the activation script and then execute the command passed to the container
+RUN { \
+      echo '#!/bin/sh' \
+      && echo '.' /activate.sh \
+      && echo 'exec "$@"'; \
+    } > /entrypoint.sh \
+&& chmod a+x /entrypoint.sh
+
+ENTRYPOINT [ "/entrypoint.sh" ]
+CMD [ "/bin/bash" ]
