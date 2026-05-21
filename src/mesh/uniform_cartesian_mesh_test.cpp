@@ -60,7 +60,7 @@ TEST_F(UniformCartesianMesh1DTest, StructuredMesh) {
 TEST_F(UniformCartesianMesh1DTest, Vertex) {
     for (std::size_t i = 0; i <= n_cells; ++i) {
         GridPoint<1> vertex = mesh.Vertex(i);
-        EXPECT_DOUBLE_EQ(x_min + i * (x_max - x_min) / n_cells, vertex.x);
+        EXPECT_DOUBLE_EQ(x_min + i * (x_max - x_min) / n_cells, vertex.x());
     }
     EXPECT_THROW(mesh.Vertex(-1), std::out_of_range);
     EXPECT_THROW(mesh.Vertex(n_cells + 1), std::out_of_range);

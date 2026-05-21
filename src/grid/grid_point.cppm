@@ -1,36 +1,37 @@
 module;
+#include <array>
+#include <concepts>
 #include <cstddef>
 
 export module grid_point;
 
 namespace numerical_sandbox {
 
-export template <std::size_t SpatialDimension>
+export template <std::size_t N>
+  requires (N >= 1 && N <= 3)
 class GridPoint {
-  static_assert(SpatialDimension == 1 || SpatialDimension == 2 || SpatialDimension == 3, "Grid only supports dimensions 1, 2, or 3.");
  public:
-  virtual ~GridPoint() = default;
-};
+  template <std::convertible_to<double>... Args>
+    requires (sizeof...(Args) == N)
+  constexpr GridPoint(Args... args) : coords_{static_cast<double>(args)...} {}
 
-template <>
-class GridPoint<1> {
- public:
-  GridPoint(const double x) : x(x) {}
-  double x;
-};
+  constexpr explicit GridPoint(std::array<double, N> coords) : coords_(coords) {}
 
-template <>
-class GridPoint<2> {
- public:
-  GridPoint(const double x, const double y) : x(x), y(y) {}
-  double x, y;
-};
+  constexpr double x() const requires (N >= 1) { return coords_[0]; }
+  constexpr double y() const requires (N >= 2) { return coords_[1]; }
+  constexpr double z() const requires (N >= 3) { return coords_[2]; }
 
-template <>
-class GridPoint<3> {
- public:
-  GridPoint(const double x, const double y, const double z) : x(x), y(y), z(z) {}
-  double x, y, z;
+  // Coordinate-neutral component accessors — keep future non-Cartesian grids open.
+  constexpr double operator[](std::size_t k) const { return coords_[k]; }
+
+  template <std::size_t K>
+    requires (K < N)
+  constexpr double get() const { return coords_[K]; }
+
+  constexpr const std::array<double, N>& coords() const { return coords_; }
+
+ private:
+  std::array<double, N> coords_;
 };
 
 } // namespace numerical_sandbox

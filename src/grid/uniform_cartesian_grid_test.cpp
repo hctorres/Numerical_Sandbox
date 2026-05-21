@@ -43,7 +43,9 @@ TEST_F(UniformCartesianGrid1DTest, Grid) {
 }
 
 TEST_F(UniformCartesianGrid1DTest, StructuredGrid) {
+    EXPECT_EQ(n_steps_x + 1, grid.NumPoints<0>());
     EXPECT_EQ(n_steps_x + 1, grid.NumPointsI());
+    EXPECT_EQ(n_steps_x + 1, grid.NumPointsX());
 }
 
 TEST_F(UniformCartesianGrid1DTest, Indices) {
@@ -80,7 +82,7 @@ TEST_F(UniformCartesianGrid1DTest, Point) {
     for (auto i : grid.Indices()) {
         const GridPoint<1> expected_point = ExpectedPoint(i);
         const GridPoint<1> actual_point = grid.Point(i);
-        EXPECT_DOUBLE_EQ(expected_point.x, actual_point.x);
+        EXPECT_DOUBLE_EQ(expected_point.x(), actual_point.x());
     }
     EXPECT_THROW(grid.Point(-1), std::out_of_range);
     EXPECT_THROW(grid.Point(n_steps_x + 1), std::out_of_range);
@@ -149,40 +151,59 @@ TEST_F(UniformCartesianGrid2DTest, Grid) {
 }
 
 TEST_F(UniformCartesianGrid2DTest, StructuredGrid) {
+    EXPECT_EQ(n_steps_x + 1, grid.NumPoints<0>());
+    EXPECT_EQ(n_steps_y + 1, grid.NumPoints<1>());
     EXPECT_EQ(n_steps_x + 1, grid.NumPointsI());
     EXPECT_EQ(n_steps_y + 1, grid.NumPointsJ());
+    EXPECT_EQ(n_steps_x + 1, grid.NumPointsX());
+    EXPECT_EQ(n_steps_y + 1, grid.NumPointsY());
 }
 
-TEST_F(UniformCartesianGrid2DTest, Indices) {
-    std::vector<std::pair<std::size_t, std::size_t>> expected_indices;
+TEST_F(UniformCartesianGrid2DTest, FlatIndices) {
+    const std::size_t total = (n_steps_x + 1) * (n_steps_y + 1);
+    std::vector<std::size_t> expected(total);
+    std::iota(expected.begin(), expected.end(), 0);
+
+    const std::vector<std::size_t> actual(std::from_range, grid.Indices());
+    EXPECT_EQ(expected, actual);
+}
+
+TEST_F(UniformCartesianGrid2DTest, StructuredIndices) {
+    std::vector<std::pair<std::size_t, std::size_t>> expected;
     for (std::size_t i = 0; i <= n_steps_x; ++i) {
         for (std::size_t j = 0; j <= n_steps_y; ++j) {
-            expected_indices.emplace_back(i, j);
+            expected.emplace_back(i, j);
         }
     }
 
-    std::vector<std::pair<std::size_t, std::size_t>> actual_indices(std::from_range, grid.Indices());
-    EXPECT_EQ(expected_indices, actual_indices);
+    std::vector<std::pair<std::size_t, std::size_t>> actual;
+    for (auto [i, j] : grid.StructuredIndices()) {
+        actual.emplace_back(i, j);
+    }
+    EXPECT_EQ(expected, actual);
+}
 
-    // test IndicesX and IndicesY separately
-    for (auto [steps, indices_fn] : std::initializer_list<std::pair<std::size_t, decltype(&UniformCartesianGrid<2>::IndicesX)>>{
-            {n_steps_x, &UniformCartesianGrid<2>::IndicesX},
-            {n_steps_y, &UniformCartesianGrid<2>::IndicesY}}) {
-        std::vector<std::size_t> expected(steps + 1);
+TEST_F(UniformCartesianGrid2DTest, IndicesAlong) {
+    {
+        std::vector<std::size_t> expected(n_steps_x + 1);
         std::iota(expected.begin(), expected.end(), 0);
-        std::vector<std::size_t> actual(std::from_range, (grid.*indices_fn)());
+        const std::vector<std::size_t> actual(std::from_range, grid.IndicesAlong<0>());
+        EXPECT_EQ(expected, actual);
+    }
+    {
+        std::vector<std::size_t> expected(n_steps_y + 1);
+        std::iota(expected.begin(), expected.end(), 0);
+        const std::vector<std::size_t> actual(std::from_range, grid.IndicesAlong<1>());
         EXPECT_EQ(expected, actual);
     }
 }
 
 TEST_F(UniformCartesianGrid2DTest, ValidIndex) {
-    for (auto [i, j] : grid.Indices()) {
-        EXPECT_TRUE(grid.ValidIndex(i, j));
+    for (std::size_t flat : grid.Indices()) {
+        EXPECT_TRUE(grid.ValidIndex(flat));
     }
-    EXPECT_FALSE(grid.ValidIndex(-1, 0));
-    EXPECT_FALSE(grid.ValidIndex(n_steps_x + 1, 0));
-    EXPECT_FALSE(grid.ValidIndex(0, -1));
-    EXPECT_FALSE(grid.ValidIndex(0, n_steps_y + 1));
+    EXPECT_FALSE(grid.ValidIndex(grid.NumPoints()));
+    EXPECT_FALSE(grid.ValidIndex(grid.NumPoints() + 100));
 }
 
 TEST_F(UniformCartesianGrid2DTest, DxDy) {
@@ -192,7 +213,7 @@ TEST_F(UniformCartesianGrid2DTest, DxDy) {
     EXPECT_DOUBLE_EQ(expected_dx, grid.Dx());
     EXPECT_DOUBLE_EQ(expected_dy, grid.Dy());
 
-    for (auto [i, j] : grid.Indices()) {
+    for (auto [i, j] : grid.StructuredIndices()) {
         if (i < n_steps_x) {
             EXPECT_DOUBLE_EQ(expected_dx, grid.Dx(i));
         } else {
@@ -207,11 +228,11 @@ TEST_F(UniformCartesianGrid2DTest, DxDy) {
 }
 
 TEST_F(UniformCartesianGrid2DTest, Point) {
-    for (auto [i, j] : grid.Indices()) {
+    for (auto [i, j] : grid.StructuredIndices()) {
         const GridPoint<spatial_dimension> expected_point = ExpectedPoint(i, j);
         const GridPoint<spatial_dimension> actual_point = grid.Point(i, j);
-        EXPECT_DOUBLE_EQ(expected_point.x, actual_point.x);
-        EXPECT_DOUBLE_EQ(expected_point.y, actual_point.y);
+        EXPECT_DOUBLE_EQ(expected_point.x(), actual_point.x());
+        EXPECT_DOUBLE_EQ(expected_point.y(), actual_point.y());
     }
     EXPECT_THROW(grid.Point(-1, 0), std::out_of_range);
     EXPECT_THROW(grid.Point(n_steps_x + 1, 0), std::out_of_range);

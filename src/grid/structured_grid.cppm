@@ -1,57 +1,61 @@
 module;
+#include <array>
 #include <cstddef>
 
 export module structured_grid;
 
 import grid;
-import grid_point;
 
 namespace numerical_sandbox {
 
-// Template-based StructuredGrid
-export template <std::size_t SpatialDimension>
-class StructuredGrid : public Grid<SpatialDimension> {
+// Coordinate-agnostic structured topology. Stores per-axis point counts;
+// implements the flat NumPoints() and ValidIndex(flat) virtuals from Grid<N>.
+// Point(flat) is left pure virtual — coordinate mapping lives downstream
+// (Cartesian / spherical / cylindrical structured grids).
+export template <std::size_t N>
+  requires (N >= 1 && N <= 3)
+class StructuredGrid : public Grid<N> {
  public:
-  virtual ~StructuredGrid() = default;
-};
+  explicit StructuredGrid(std::array<std::size_t, N> num_points_per_axis)
+      : num_points_per_axis_(num_points_per_axis) {}
 
-// 1D specialization
-template <>
-class StructuredGrid<1> : public Grid<1> {
- public:
-  StructuredGrid(std::size_t num_points_i) : num_points_i_(num_points_i) {}
-  virtual ~StructuredGrid() = default;
+  std::size_t NumPoints() const override {
+    std::size_t total = 1;
+    for (std::size_t n : num_points_per_axis_) {
+      total *= n;
+    }
+    return total;
+  }
 
-  // From Grid interface
-  std::size_t NumPoints() const override final { return NumPointsI(); }
-  bool ValidIndex(std::size_t i) const override final { return i < NumPointsI(); }
+  bool ValidIndex(std::size_t flat_index) const override {
+    return flat_index < NumPoints();
+  }
 
-  // Additional methods specific to 1D structured grids
-  std::size_t NumPointsI() const { return num_points_i_; }
+  // Per-axis point count.
+  template <std::size_t K>
+    requires (K < N)
+  std::size_t NumPoints() const { return num_points_per_axis_[K]; }
+
+  // Coordinate-neutral per-axis aliases (I/J/K — index labels, not coordinate
+  // names). Cartesian-named X/Y/Z aliases live on CartesianGrid<N>.
+  std::size_t NumPointsI() const requires (N >= 1) { return num_points_per_axis_[0]; }
+  std::size_t NumPointsJ() const requires (N >= 2) { return num_points_per_axis_[1]; }
+  std::size_t NumPointsK() const requires (N >= 3) { return num_points_per_axis_[2]; }
+
+  // Row-major decode of a flat index into a per-axis multi-index. Last axis
+  // varies fastest. Coordinate-agnostic — identical for Cartesian, spherical,
+  // and cylindrical structured grids.
+  std::array<std::size_t, N> MultiIndex(std::size_t flat_index) const {
+    std::array<std::size_t, N> idx{};
+    for (std::size_t k = N; k-- > 0;) {
+      idx[k] = flat_index % num_points_per_axis_[k];
+      flat_index /= num_points_per_axis_[k];
+    }
+    return idx;
+  }
 
  private:
-  std::size_t num_points_i_;  
-
+  std::array<std::size_t, N> num_points_per_axis_;
 };
 
-// 2D specialization
-template <>
-class StructuredGrid<2> : public Grid<2> {
- public:
-  StructuredGrid(std::size_t num_points_i, std::size_t num_points_j) : num_points_i_(num_points_i), num_points_j_(num_points_j) {}
-  virtual ~StructuredGrid() = default;
-  // From Grid interface
-  std::size_t NumPoints() const override final { return NumPointsI() * NumPointsJ(); }  
-  bool ValidIndex(std::size_t i, std::size_t j) const { return i < NumPointsI() && j < NumPointsJ(); }
-
-  // Additional methods specific to 2D structured grids
-  virtual GridPoint<2> Point(std::size_t i, std::size_t j) const = 0;  // Pure virtual method to be implemented by derived classes
-  std::size_t NumPointsI() const { return num_points_i_; }
-  std::size_t NumPointsJ() const { return num_points_j_; }
-
- private:
-  std::size_t num_points_i_;
-  std::size_t num_points_j_;
-};
-
-}  // namespace numerical_sandbox   
+}  // namespace numerical_sandbox

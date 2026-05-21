@@ -1,10 +1,12 @@
 import grid_io;
 import uniform_cartesian_grid;
+import uniform_axis;
 import hdf5_helpers;
 
 #include <hdf5.h>
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cmath>
 #include <filesystem>
 #include <vector>
@@ -160,6 +162,50 @@ TEST_F(GridIOTest, Write2DGridDataRoundTrips) {
   for (std::size_t j = 0; j <= ny; ++j) {
     EXPECT_DOUBLE_EQ(read_y[j], y_min + j * dy);
   }
+}
+
+TEST_F(GridIOTest, Write3DGridDataRoundTrips) {
+  const std::size_t nx = 3;
+  const std::size_t ny = 4;
+  const std::size_t nz = 2;
+  const double x_min = 0.0, x_max = 1.5;
+  const double y_min = 1.0, y_max = 5.0;
+  const double z_min = -1.0, z_max = 1.0;
+  UniformCartesianGrid<3> grid(std::array<UniformAxis, 3>{
+      UniformAxis(x_min, x_max, nx),
+      UniformAxis(y_min, y_max, ny),
+      UniformAxis(z_min, z_max, nz)});
+  WriteHDF5(grid, test_file);
+
+  hid_t file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  EXPECT_GT(H5Lexists(file_id, "x", H5P_DEFAULT), 0);
+  EXPECT_GT(H5Lexists(file_id, "y", H5P_DEFAULT), 0);
+  EXPECT_GT(H5Lexists(file_id, "z", H5P_DEFAULT), 0);
+
+  const auto read_axis = [&](const char* name, std::size_t expected_len) {
+    std::vector<double> out(expected_len);
+    hid_t dset_id = H5Dopen2(file_id, name, H5P_DEFAULT);
+    hid_t space_id = H5Dget_space(dset_id);
+    hsize_t dims[1] = {0};
+    H5Sget_simple_extent_dims(space_id, dims, nullptr);
+    EXPECT_EQ(dims[0], expected_len);
+    H5Dread(dset_id, H5T_NATIVE_DOUBLE, H5S_ALL, H5S_ALL, H5P_DEFAULT, out.data());
+    H5Sclose(space_id);
+    H5Dclose(dset_id);
+    return out;
+  };
+
+  const std::vector<double> read_x = read_axis("x", nx + 1);
+  const std::vector<double> read_y = read_axis("y", ny + 1);
+  const std::vector<double> read_z = read_axis("z", nz + 1);
+  H5Fclose(file_id);
+
+  const double dx = (x_max - x_min) / static_cast<double>(nx);
+  const double dy = (y_max - y_min) / static_cast<double>(ny);
+  const double dz = (z_max - z_min) / static_cast<double>(nz);
+  for (std::size_t i = 0; i <= nx; ++i) EXPECT_DOUBLE_EQ(read_x[i], x_min + i * dx);
+  for (std::size_t j = 0; j <= ny; ++j) EXPECT_DOUBLE_EQ(read_y[j], y_min + j * dy);
+  for (std::size_t k = 0; k <= nz; ++k) EXPECT_DOUBLE_EQ(read_z[k], z_min + k * dz);
 }
 
 TEST_F(GridIOTest, Write2DGridToGroup) {

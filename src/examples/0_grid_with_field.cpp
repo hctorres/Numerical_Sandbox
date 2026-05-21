@@ -84,7 +84,7 @@ int main() {
   auto grid = std::make_shared<nsb::UniformCartesianGrid<1>>(x_min, x_max, n_points);
 
   nsb::Field<1, double> field("field_name", {grid->NumPoints()});
-  field.SetLocationFunction([grid](std::size_t i) { return grid->Point(i).x; });
+  field.SetLocationFunction([grid](std::size_t i) { return grid->Point(i).x(); });
 
   /////////////////////////////////////////////////////////////////////////////
   // Initial Condition

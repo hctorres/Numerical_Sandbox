@@ -3,8 +3,12 @@ import hdf5_helpers;
 #include <hdf5.h>
 #include <gtest/gtest.h>
 
+#include <array>
 #include <filesystem>
+#include <span>
+#include <stdexcept>
 #include <string>
+#include <vector>
 
 using namespace numerical_sandbox;
 
@@ -70,6 +74,98 @@ TEST_F(HDF5HelpersTest, WriteHDF5AttributeToNestedGroup) {
   H5Aclose(attr_id);
   H5Gclose(grp);
   H5Fclose(file_id);
+}
+
+TEST_F(HDF5HelpersTest, WriteHDF5Dataset1DConvenience) {
+  const std::vector<double> data = {1.0, 2.0, 3.0, 4.0};
+
+  hid_t file_id = CreateHDF5File(test_file);
+  WriteHDF5Dataset<double>(file_id, "values", std::span<const double>(data));
+  CloseHDF5File(file_id);
+
+  file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  hid_t dset_id = H5Dopen2(file_id, "values", H5P_DEFAULT);
+  hid_t space_id = H5Dget_space(dset_id);
+  EXPECT_EQ(H5Sget_simple_extent_ndims(space_id), 1);
+  hsize_t dims[1] = {0};
+  H5Sget_simple_extent_dims(space_id, dims, nullptr);
+  EXPECT_EQ(dims[0], data.size());
+
+  std::vector<double> readback(data.size());
+  H5Dread(dset_id, H5T_NATIVE_DOUBLE, H5S_ALL, H5S_ALL, H5P_DEFAULT,
+          readback.data());
+  EXPECT_EQ(readback, data);
+
+  H5Sclose(space_id);
+  H5Dclose(dset_id);
+  H5Fclose(file_id);
+}
+
+TEST_F(HDF5HelpersTest, WriteHDF5Dataset2DExtents) {
+  // 2x3 row-major: row 0 = {1,2,3}, row 1 = {4,5,6}
+  const std::vector<double> data = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  const std::array<hsize_t, 2> extents = {2, 3};
+
+  hid_t file_id = CreateHDF5File(test_file);
+  WriteHDF5Dataset<double>(file_id, "grid", std::span<const double>(data),
+                           std::span<const hsize_t>(extents));
+  CloseHDF5File(file_id);
+
+  file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  hid_t dset_id = H5Dopen2(file_id, "grid", H5P_DEFAULT);
+  hid_t space_id = H5Dget_space(dset_id);
+  EXPECT_EQ(H5Sget_simple_extent_ndims(space_id), 2);
+  hsize_t dims[2] = {0, 0};
+  H5Sget_simple_extent_dims(space_id, dims, nullptr);
+  EXPECT_EQ(dims[0], 2u);
+  EXPECT_EQ(dims[1], 3u);
+
+  std::vector<double> readback(data.size());
+  H5Dread(dset_id, H5T_NATIVE_DOUBLE, H5S_ALL, H5S_ALL, H5P_DEFAULT,
+          readback.data());
+  EXPECT_EQ(readback, data);
+
+  H5Sclose(space_id);
+  H5Dclose(dset_id);
+  H5Fclose(file_id);
+}
+
+TEST_F(HDF5HelpersTest, WriteHDF5Dataset3DExtents) {
+  // 2x2x2 row-major; values are flat index so we can check ordering.
+  const std::vector<double> data = {0, 1, 2, 3, 4, 5, 6, 7};
+  const std::array<hsize_t, 3> extents = {2, 2, 2};
+
+  hid_t file_id = CreateHDF5File(test_file);
+  WriteHDF5Dataset<double>(file_id, "cube", std::span<const double>(data),
+                           std::span<const hsize_t>(extents));
+  CloseHDF5File(file_id);
+
+  file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  hid_t dset_id = H5Dopen2(file_id, "cube", H5P_DEFAULT);
+  hid_t space_id = H5Dget_space(dset_id);
+  EXPECT_EQ(H5Sget_simple_extent_ndims(space_id), 3);
+  hsize_t dims[3] = {0, 0, 0};
+  H5Sget_simple_extent_dims(space_id, dims, nullptr);
+  EXPECT_EQ(dims[0], 2u);
+  EXPECT_EQ(dims[1], 2u);
+  EXPECT_EQ(dims[2], 2u);
+
+  H5Sclose(space_id);
+  H5Dclose(dset_id);
+  H5Fclose(file_id);
+}
+
+TEST_F(HDF5HelpersTest, WriteHDF5DatasetExtentsMismatchThrows) {
+  const std::vector<double> data = {1.0, 2.0, 3.0};
+  const std::array<hsize_t, 2> bad_extents = {2, 2};  // product 4, data is 3
+
+  hid_t file_id = CreateHDF5File(test_file);
+  EXPECT_THROW(
+      WriteHDF5Dataset<double>(file_id, "bad",
+                               std::span<const double>(data),
+                               std::span<const hsize_t>(bad_extents)),
+      std::runtime_error);
+  CloseHDF5File(file_id);
 }
 
 TEST_F(HDF5HelpersTest, WriteIntAttribute) {

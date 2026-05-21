@@ -1,6 +1,8 @@
 module;
 #include <hdf5.h>
+#include <cstddef>
 #include <filesystem>
+#include <numeric>
 #include <span>
 #include <stdexcept>
 #include <string>
@@ -48,13 +50,31 @@ export void CloseHDF5Group(hid_t group_id) {
     }
 }
 
+// N-dimensional dataset writer. `data` is assumed flat row-major (C order) so
+// that the product of `extents` equals data.size() and the last axis varies
+// fastest. HDF5 datasets are row-major, so this matches the on-disk layout.
 export template <typename T>
-void WriteHDF5Dataset(hid_t parent_id, const std::string& name, std::span<const T> data) {
-    hsize_t dims[1] = {data.size()};
-    hid_t space_id = H5Screate_simple(1, dims, nullptr);
+void WriteHDF5Dataset(hid_t parent_id, const std::string& name,
+                      std::span<const T> data,
+                      std::span<const hsize_t> extents) {
+    const std::size_t expected =
+        std::accumulate(extents.begin(), extents.end(), std::size_t{1},
+                        std::multiplies<std::size_t>{});
+    if (expected != data.size()) {
+        throw std::runtime_error(
+            "WriteHDF5Dataset: product of extents does not match data size for dataset: " + name);
+    }
+    const int rank = static_cast<int>(extents.size());
+    hid_t space_id = H5Screate_simple(rank, extents.data(), nullptr);
+    if (space_id < 0) {
+        throw std::runtime_error("WriteHDF5Dataset: could not create dataspace for dataset: " + name);
+    }
     hid_t dset_id  = H5Dcreate2(parent_id, name.c_str(),
                                   NativeHDF5Type<T>(), space_id,
                                   H5P_DEFAULT, H5P_DEFAULT, H5P_DEFAULT);
+    if (dset_id < 0) {
+        throw std::runtime_error("WriteHDF5Dataset: could not create dataset: " + name);
+    }
     if (H5Dwrite(dset_id, NativeHDF5Type<T>(), H5S_ALL, H5S_ALL, H5P_DEFAULT,
              data.data()) < 0) {
         throw std::runtime_error("WriteHDF5Dataset: could not write dataset: " + name);
@@ -65,6 +85,14 @@ void WriteHDF5Dataset(hid_t parent_id, const std::string& name, std::span<const 
     if (H5Sclose(space_id) < 0) {
         throw std::runtime_error("WriteHDF5Dataset: could not close dataspace for dataset: " + name);
     }
+}
+
+// 1D convenience overload — forwards to the N-D writer with a single extent.
+export template <typename T>
+void WriteHDF5Dataset(hid_t parent_id, const std::string& name, std::span<const T> data) {
+    const hsize_t extents[1] = {data.size()};
+    WriteHDF5Dataset<T>(parent_id, name, data,
+                        std::span<const hsize_t>(extents, 1));
 }
 
 export template <typename T>

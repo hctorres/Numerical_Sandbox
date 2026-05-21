@@ -1,7 +1,10 @@
 module;
 #include <hdf5.h>
+#include <array>
+#include <cstddef>
 #include <filesystem>
 #include <span>
+#include <utility>
 #include <vector>
 
 export module grid_io;
@@ -11,29 +14,38 @@ import hdf5_helpers;
 
 namespace numerical_sandbox {
 
-export void WriteHDF5(const UniformCartesianGrid<1>& grid, hid_t parent_id) {
-    std::vector<double> x_coords;
-    x_coords.reserve(grid.NumPoints());
-    for (std::size_t i : grid.Indices()) {
-        x_coords.push_back(grid.Point(i).x);
-    }
-    WriteHDF5Dataset<double>(parent_id, "x", std::span<const double>(x_coords));
+// Cartesian axis names. Hard-coded because grid_io writes Cartesian-named
+// datasets; sibling coordinate families (spherical, cylindrical) will source
+// their own axis-name set when they land.
+constexpr std::array<const char*, 3> kAxisNames{"x", "y", "z"};
+
+// Axis-K coordinate at axis-index i, with all other axis indices held at 0.
+// Fold expands to grid.Point((0 if K!=Axis else i, ...)), which degenerates to
+// the flat Point(std::size_t) at N == 1 and uses the variadic Point(Is...) at
+// N >= 2.
+template <std::size_t Axis, std::size_t N>
+double AxisCoordinateAt(const UniformCartesianGrid<N>& grid, std::size_t i) {
+    return [&]<std::size_t... K>(std::index_sequence<K...>) {
+        return grid.Point((K == Axis ? i : std::size_t{0})...).template get<Axis>();
+    }(std::make_index_sequence<N>{});
 }
 
-export void WriteHDF5(const UniformCartesianGrid<2>& grid, hid_t parent_id) {
-    std::vector<double> x_coords;
-    x_coords.reserve(grid.NumPointsX());
-    for (std::size_t i : grid.IndicesX()) {
-        x_coords.push_back(grid.Point(i, 0).x);
+template <std::size_t Axis, std::size_t N>
+void WriteAxisDataset(const UniformCartesianGrid<N>& grid, hid_t parent_id) {
+    std::vector<double> coords;
+    coords.reserve(grid.template NumPoints<Axis>());
+    for (std::size_t i : grid.template IndicesAlong<Axis>()) {
+        coords.push_back(AxisCoordinateAt<Axis>(grid, i));
     }
-    WriteHDF5Dataset<double>(parent_id, "x", std::span<const double>(x_coords));
+    WriteHDF5Dataset<double>(parent_id, kAxisNames[Axis],
+                             std::span<const double>(coords));
+}
 
-    std::vector<double> y_coords;
-    y_coords.reserve(grid.NumPointsY());
-    for (std::size_t j : grid.IndicesY()) {
-        y_coords.push_back(grid.Point(0, j).y);
-    }
-    WriteHDF5Dataset<double>(parent_id, "y", std::span<const double>(y_coords));
+export template <std::size_t N>
+void WriteHDF5(const UniformCartesianGrid<N>& grid, hid_t parent_id) {
+    [&]<std::size_t... K>(std::index_sequence<K...>) {
+        (WriteAxisDataset<K>(grid, parent_id), ...);
+    }(std::make_index_sequence<N>{});
 }
 
 export template <std::size_t N>

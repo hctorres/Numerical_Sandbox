@@ -1,7 +1,10 @@
 module;
 #include <array>
-#include <stdexcept>
+#include <concepts>
+#include <cstddef>
 #include <ranges>
+#include <stdexcept>
+#include <utility>
 
 export module uniform_cartesian_grid;
 
@@ -11,105 +14,87 @@ import cartesian_grid;
 
 namespace numerical_sandbox {
 
-export template <std::size_t SpatialDimension>
-class UniformCartesianGrid : public CartesianGrid<SpatialDimension> {
-public:
-    virtual ~UniformCartesianGrid() = default;
-private:
-    std::array<UniformAxis, SpatialDimension> uniform_axes_;
+export template <std::size_t N>
+  requires (N >= 1 && N <= 3)
+class UniformCartesianGrid : public CartesianGrid<N> {
+ public:
+  // Canonical constructor — takes one UniformAxis per dimension.
+  explicit UniformCartesianGrid(std::array<UniformAxis, N> axes)
+      : CartesianGrid<N>(ExtractNumPoints(axes)), uniform_axes_(std::move(axes)) {}
+
+  // 1D convenience constructor.
+  UniformCartesianGrid(double x_min, double x_max, std::size_t n_steps_x)
+    requires (N == 1)
+      : UniformCartesianGrid(std::array<UniformAxis, 1>{
+            UniformAxis(x_min, x_max, n_steps_x)}) {}
+
+  // 2D convenience constructor.
+  UniformCartesianGrid(double x_min, double x_max, std::size_t n_steps_x,
+                       double y_min, double y_max, std::size_t n_steps_y)
+    requires (N == 2)
+      : UniformCartesianGrid(std::array<UniformAxis, 2>{
+            UniformAxis(x_min, x_max, n_steps_x),
+            UniformAxis(y_min, y_max, n_steps_y)}) {}
+
+  // Flat virtual override.
+  GridPoint<N> Point(std::size_t flat_index) const override {
+    if (!this->ValidIndex(flat_index)) {
+      throw std::out_of_range("Index out of range.");
+    }
+    return PointFromIndices(this->MultiIndex(flat_index));
+  }
+
+  // Multi-index point. N >= 2 so it does not collide with the inherited flat
+  // Point(std::size_t) at N == 1 (where the single structured index *is* the
+  // flat index).
+  template <std::convertible_to<std::size_t>... Is>
+    requires (sizeof...(Is) == N && N >= 2)
+  GridPoint<N> Point(Is... is) const {
+    const std::array<std::size_t, N> indices{static_cast<std::size_t>(is)...};
+    for (std::size_t k = 0; k < N; ++k) {
+      if (!uniform_axes_[k].ValidIndex(indices[k])) {
+        throw std::out_of_range("Index out of range.");
+      }
+    }
+    return PointFromIndices(indices);
+  }
+
+  // Per-axis index range.
+  template <std::size_t K>
+    requires (K < N)
+  auto IndicesAlong() const { return uniform_axes_[K].Indices(); }
+
+  // Multi-index structured iteration — distinct from the flat Indices()
+  // inherited from Grid<N>. At N == 1 this still yields 1-tuples; the flat
+  // Indices() is what 1D call sites use.
+  auto StructuredIndices() const {
+    return [this]<std::size_t... K>(std::index_sequence<K...>) {
+      return std::views::cartesian_product(this->template IndicesAlong<K>()...);
+    }(std::make_index_sequence<N>{});
+  }
+
+ protected:
+  double SpacingAlong(std::size_t axis) const override {
+    return uniform_axes_[axis].StepSize();
+  }
+
+ private:
+  static std::array<std::size_t, N> ExtractNumPoints(
+      const std::array<UniformAxis, N>& axes) {
+    std::array<std::size_t, N> out{};
+    for (std::size_t k = 0; k < N; ++k) {
+      out[k] = axes[k].NumPoints();
+    }
+    return out;
+  }
+
+  GridPoint<N> PointFromIndices(const std::array<std::size_t, N>& idx) const {
+    return [&]<std::size_t... K>(std::index_sequence<K...>) {
+      return GridPoint<N>(uniform_axes_[K].Point(idx[K])...);
+    }(std::make_index_sequence<N>{});
+  }
+
+  std::array<UniformAxis, N> uniform_axes_;
 };
 
-template <>
-class UniformCartesianGrid<1> : public CartesianGrid<1> {
-public:
-    UniformCartesianGrid(const double x_min, const double x_max, const std::size_t n_steps_x)
-        : CartesianGrid<1>(n_steps_x+1), uniform_axes_({UniformAxis(x_min, x_max, n_steps_x)}) {}
-
-    // Grid interface methods
-    GridPoint<1> Point(std::size_t i) const override final{
-        if ( !ValidIndex(i) ) {
-            throw std::out_of_range("Index out of range.");
-        }
-        return GridPoint<1>(uniform_axes_[0].Point(i));
-    }
-
-    // CartesianGrid interface methods
-    // Find the distance between the point at index i and the next point (i+1). 
-    double Dx(std::size_t i) const override final { 
-        if ( !ValidIndex(i) || !ValidIndex(i+1)) {
-            throw std::out_of_range("Index out of range.");
-        }
-        return Dx(); 
-    }
-
-    // UniformCartesianGrid specific methods
-    double Dx() const { return uniform_axes_[0].StepSize(); }
-
-    auto Indices() const {
-        return uniform_axes_[0].Indices();
-    }
-
-    // Problem to be solved with point functor but maybe for later
-    //auto Points() const {
-    //    return std::views::transform(Indices(), [this](std::size_t i) { return Point(i); });
-    //}
-
-//    void WriteToFile(const std::string& filename) const {
-//        // Placeholder for a method that writes the grid points to a file.
-//        // This is just an example and does not perform any actual file I/O.
-//        std::vector<GridPoint<1>> points(std::from_range, Points());
-//    }
-
-private:
-    std::array<UniformAxis, 1> uniform_axes_;
-};
-
-// 2D specialization
-template <>
-class UniformCartesianGrid<2> : public CartesianGrid<2> {
-public:
-    UniformCartesianGrid(const double x_min, const double x_max, const std::size_t n_steps_x,
-                         const double y_min, const double y_max, const std::size_t n_steps_y)
-        : CartesianGrid<2>(n_steps_x+1, n_steps_y+1), uniform_axes_({UniformAxis(x_min, x_max, n_steps_x), UniformAxis(y_min, y_max, n_steps_y)}) {}
-
-    // Grid interface methods
-    GridPoint<2> Point(std::size_t i, std::size_t j) const override final{
-        return GridPoint<2>(uniform_axes_[0].Point(i), uniform_axes_[1].Point(j));
-    }
-
-    // CartesianGrid interface methods
-    double Dx(std::size_t i) const override final { 
-        if ( !ValidIndex(i, 0) || !ValidIndex(i+1, 0)) {
-            throw std::out_of_range("Index out of range.");
-        }
-        return Dx(); 
-    }
-
-    double Dy(std::size_t j) const override final { 
-        if ( !ValidIndex(0, j) || !ValidIndex(0, j+1)) {
-            throw std::out_of_range("Index out of range.");
-        }
-        return Dy(); 
-    }
-
-    // UniformCartesianGrid specific methods
-    double Dx() const { return uniform_axes_[0].StepSize(); }
-    double Dy() const { return uniform_axes_[1].StepSize(); }
-
-    auto IndicesX() const {
-        return uniform_axes_[0].Indices();
-    }
-
-    auto IndicesY() const {
-        return uniform_axes_[1].Indices();
-    }
-
-    auto Indices() const {
-        return std::views::cartesian_product(IndicesX(), IndicesY());
-    }
-
-private:
-    std::array<UniformAxis, 2> uniform_axes_;
-};
-
-}  // namespace numerical_sandbox   
+}  // namespace numerical_sandbox
