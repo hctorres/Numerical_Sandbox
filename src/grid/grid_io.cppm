@@ -19,19 +19,19 @@ namespace numerical_sandbox {
 // their own axis-name set when they land.
 constexpr std::array<const char*, 3> kAxisNames{"x", "y", "z"};
 
-// Axis-K coordinate at axis-index i, with all other axis indices held at 0.
-// Fold expands to grid.Point((0 if K!=Axis else i, ...)), which degenerates to
-// the flat Point(std::size_t) at N == 1 and uses the variadic Point(Is...) at
-// N >= 2.
-template <std::size_t Axis, std::size_t N>
-double AxisCoordinateAt(const UniformCartesianGrid<N>& grid, std::size_t i) {
+// Axis-Axis coordinate at axis-index i, with all other axis indices held at
+// 0. Fold expands to grid.Point((0 if K!=Axis else i, ...)), which degenerates
+// to the flat Point(std::size_t) at SpatialDimension == 1 and uses the
+// variadic Point(Is...) at SpatialDimension >= 2.
+template <std::size_t Axis, std::size_t SpatialDimension>
+double AxisCoordinateAt(const UniformCartesianGrid<SpatialDimension>& grid, std::size_t i) {
     return [&]<std::size_t... K>(std::index_sequence<K...>) {
         return grid.Point((K == Axis ? i : std::size_t{0})...).template get<Axis>();
-    }(std::make_index_sequence<N>{});
+    }(std::make_index_sequence<SpatialDimension>{});
 }
 
-template <std::size_t Axis, std::size_t N>
-void WriteAxisDataset(const UniformCartesianGrid<N>& grid, hid_t parent_id) {
+template <std::size_t Axis, std::size_t SpatialDimension>
+void WriteAxisDataset(const UniformCartesianGrid<SpatialDimension>& grid, hid_t parent_id) {
     std::vector<double> coords;
     coords.reserve(grid.template NumPoints<Axis>());
     for (std::size_t i : grid.template IndicesAlong<Axis>()) {
@@ -41,15 +41,15 @@ void WriteAxisDataset(const UniformCartesianGrid<N>& grid, hid_t parent_id) {
                              std::span<const double>(coords));
 }
 
-export template <std::size_t N>
-void WriteHDF5(const UniformCartesianGrid<N>& grid, hid_t parent_id) {
-    [&]<std::size_t... K>(std::index_sequence<K...>) {
-        (WriteAxisDataset<K>(grid, parent_id), ...);
-    }(std::make_index_sequence<N>{});
+export template <std::size_t SpatialDimension>
+void WriteHDF5(const UniformCartesianGrid<SpatialDimension>& grid, hid_t parent_id) {
+    [&]<std::size_t... Axis>(std::index_sequence<Axis...>) {
+        (WriteAxisDataset<Axis>(grid, parent_id), ...);
+    }(std::make_index_sequence<SpatialDimension>{});
 }
 
-export template <std::size_t N>
-void WriteHDF5(const UniformCartesianGrid<N>& grid,
+export template <std::size_t SpatialDimension>
+void WriteHDF5(const UniformCartesianGrid<SpatialDimension>& grid,
                const std::filesystem::path& path) {
     hid_t file_id = CreateHDF5File(path);
     WriteHDF5(grid, file_id);

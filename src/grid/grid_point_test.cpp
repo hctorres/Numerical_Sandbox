@@ -54,7 +54,7 @@ TEST(GridPoint, CoordsView) {
     EXPECT_DOUBLE_EQ(5.0, coords[1]);
 }
 
-// G1a intentionally drops the virtual destructor: GridPoint is a pure value
+// GridPoint is a pure value
 // type and should be trivially copyable so it can flow through views/spans
 // without a vtable.
 TEST(GridPoint, IsTriviallyCopyable) {

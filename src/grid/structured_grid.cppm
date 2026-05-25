@@ -1,6 +1,7 @@
 module;
 #include <array>
 #include <cstddef>
+#include <stdexcept>
 
 export module structured_grid;
 
@@ -9,14 +10,22 @@ import grid;
 namespace numerical_sandbox {
 
 // Coordinate-agnostic structured topology. Stores per-axis point counts;
-// implements the flat NumPoints() and ValidIndex(flat) virtuals from Grid<N>.
-// Point(flat) is left pure virtual — coordinate mapping lives downstream
-// (Cartesian / spherical / cylindrical structured grids).
-export template <std::size_t N>
-  requires (N >= 1 && N <= 3)
-class StructuredGrid : public Grid<N> {
+// implements the flat NumPoints() and ValidIndex(flat) virtuals from
+// Grid<SpatialDimension>. Point(flat) is left pure virtual — coordinate
+// mapping lives downstream (Cartesian / spherical / cylindrical structured
+// grids).
+//
+// Also owns the per-axis variable-spacing surface: Spacing<Axis>(i) returns
+// the distance between point i and point i+1 along Axis. Spacing is a
+// structured-grid concept (spherical / cylindrical grids have spacing too);
+// only the coordinate-family-specific names (Dx/Dy/Dz vs Dr/Dtheta/...) live
+// downstream as aliases. NOTE: there is intentionally no no-arg Spacing<Axis>()
+// here — that form presumes uniformity and lives only on uniform leaves.
+export template <std::size_t SpatialDimension>
+  requires (SpatialDimension >= 1 && SpatialDimension <= 3)
+class StructuredGrid : public Grid<SpatialDimension> {
  public:
-  explicit StructuredGrid(std::array<std::size_t, N> num_points_per_axis)
+  explicit StructuredGrid(std::array<std::size_t, SpatialDimension> num_points_per_axis)
       : num_points_per_axis_(num_points_per_axis) {}
 
   std::size_t NumPoints() const override {
@@ -32,30 +41,55 @@ class StructuredGrid : public Grid<N> {
   }
 
   // Per-axis point count.
-  template <std::size_t K>
-    requires (K < N)
-  std::size_t NumPoints() const { return num_points_per_axis_[K]; }
+  template <std::size_t Axis>
+    requires (Axis < SpatialDimension)
+  std::size_t NumPoints() const { return num_points_per_axis_[Axis]; }
 
-  // Coordinate-neutral per-axis aliases (I/J/K — index labels, not coordinate
-  // names). Cartesian-named X/Y/Z aliases live on CartesianGrid<N>.
-  std::size_t NumPointsI() const requires (N >= 1) { return num_points_per_axis_[0]; }
-  std::size_t NumPointsJ() const requires (N >= 2) { return num_points_per_axis_[1]; }
-  std::size_t NumPointsK() const requires (N >= 3) { return num_points_per_axis_[2]; }
+  // Coordinate-neutral per-axis count aliases (I/J/K — index labels, not
+  // coordinate names). Cartesian-named X/Y/Z aliases live on CartesianGrid.
+  std::size_t NumPointsI() const requires (SpatialDimension >= 1) { return num_points_per_axis_[0]; }
+  std::size_t NumPointsJ() const requires (SpatialDimension >= 2) { return num_points_per_axis_[1]; }
+  std::size_t NumPointsK() const requires (SpatialDimension >= 3) { return num_points_per_axis_[2]; }
+
+  // Distance between point i and point i+1 along Axis. Variable per-cell: a
+  // uniform grid returns a constant ignoring i; a stretched grid uses i.
+  // Throws if (i + 1) is not a valid index along Axis (no "next point").
+  template <std::size_t Axis>
+    requires (Axis < SpatialDimension)
+  double Spacing(std::size_t i) const {
+    if ((i + 1) >= this->template NumPoints<Axis>()) {
+      throw std::out_of_range("Spacing: axis index out of range.");
+    }
+    return SpacingAlong(Axis, i);
+  }
+
+  // Coordinate-neutral spacing aliases (I/J/K). Cartesian-named Dx/Dy/Dz
+  // aliases live on CartesianGrid.
+  double SpacingI(std::size_t i) const requires (SpatialDimension >= 1) { return Spacing<0>(i); }
+  double SpacingJ(std::size_t j) const requires (SpatialDimension >= 2) { return Spacing<1>(j); }
+  double SpacingK(std::size_t k) const requires (SpatialDimension >= 3) { return Spacing<2>(k); }
 
   // Row-major decode of a flat index into a per-axis multi-index. Last axis
   // varies fastest. Coordinate-agnostic — identical for Cartesian, spherical,
   // and cylindrical structured grids.
-  std::array<std::size_t, N> MultiIndex(std::size_t flat_index) const {
-    std::array<std::size_t, N> idx{};
-    for (std::size_t k = N; k-- > 0;) {
+  std::array<std::size_t, SpatialDimension> MultiIndex(std::size_t flat_index) const {
+    std::array<std::size_t, SpatialDimension> idx{};
+    for (std::size_t k = SpatialDimension; k-- > 0;) {
       idx[k] = flat_index % num_points_per_axis_[k];
       flat_index /= num_points_per_axis_[k];
     }
     return idx;
   }
 
+ protected:
+  // Runtime-axis virtual: keeps the per-axis surface non-virtual at the
+  // template level while still dispatching to the concrete leaf. Takes the
+  // cell index (between points i and i+1) so non-uniform leaves can use it;
+  // uniform leaves ignore it.
+  virtual double SpacingAlong(std::size_t axis, std::size_t i) const = 0;
+
  private:
-  std::array<std::size_t, N> num_points_per_axis_;
+  std::array<std::size_t, SpatialDimension> num_points_per_axis_;
 };
 
 }  // namespace numerical_sandbox
