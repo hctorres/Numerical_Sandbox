@@ -116,7 +116,7 @@ class UniformCartesianGrid : public CartesianGrid<SpatialDimension> {
 
   GridPoint<SpatialDimension> PointFromIndices(const std::array<std::size_t, SpatialDimension>& idx) const {
     return [&]<std::size_t... Axis>(std::index_sequence<Axis...>) {
-      return GridPoint<SpatialDimension>(uniform_axes_[Axis].Point(idx[Axis])...);
+      return GridPoint<SpatialDimension>(uniform_axes_[Axis].Coordinate(idx[Axis])...);
     }(std::make_index_sequence<SpatialDimension>{});
   }
 
