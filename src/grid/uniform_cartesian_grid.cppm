@@ -49,10 +49,10 @@ class UniformCartesianGrid : public CartesianGrid<SpatialDimension> {
   // Multi-index point. SpatialDimension >= 2 so it does not collide with the
   // inherited flat Point(std::size_t) at SpatialDimension == 1 (where the
   // single structured index *is* the flat index).
-  template <std::convertible_to<std::size_t>... Is>
-    requires (sizeof...(Is) == SpatialDimension && SpatialDimension >= 2)
-  GridPoint<SpatialDimension> Point(Is... is) const {
-    const std::array<std::size_t, SpatialDimension> indices{static_cast<std::size_t>(is)...};
+  template <std::convertible_to<std::size_t>... Idx>
+    requires (sizeof...(Idx) == SpatialDimension && SpatialDimension >= 2)
+  GridPoint<SpatialDimension> Point(Idx... idx) const {
+    const std::array<std::size_t, SpatialDimension> indices{static_cast<std::size_t>(idx)...};
     for (std::size_t k = 0; k < SpatialDimension; ++k) {
       if (!uniform_axes_[k].ValidIndex(indices[k])) {
         throw std::out_of_range("Index out of range.");

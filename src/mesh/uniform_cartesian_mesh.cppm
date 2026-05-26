@@ -46,10 +46,10 @@ class UniformCartesianMesh : public CartesianMesh<SpatialDimension> {
 
   // Multi-index vertex. SpatialDimension >= 2 so it does not collide with the
   // flat Vertex(std::size_t) at SpatialDimension == 1.
-  template <std::convertible_to<std::size_t>... Is>
-    requires (sizeof...(Is) == SpatialDimension && SpatialDimension >= 2)
-  GridPoint<SpatialDimension> Vertex(Is... is) const {
-    return vertex_grid_.Point(is...);
+  template <std::convertible_to<std::size_t>... Idx>
+    requires (sizeof...(Idx) == SpatialDimension && SpatialDimension >= 2)
+  GridPoint<SpatialDimension> Vertex(Idx... idx) const {
+    return vertex_grid_.Point(idx...);
   }
 
  private:

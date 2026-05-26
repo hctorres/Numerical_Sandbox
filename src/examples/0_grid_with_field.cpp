@@ -4,59 +4,54 @@ import field_io;
 import grid_io;
 import hdf5_helpers;
 
-#include <cmath>
-#include <iostream>
-#include <numbers>
-#include <vector>
-#include <print>
-#include <ranges>
-#include <memory>
-#include <execution>
+#include <array>
 #include <chrono>
+#include <cmath>
+#include <cstddef>
+#include <iostream>
+#include <memory>
+#include <numbers>
+#include <ranges>
+#include <string>
+#include <vector>
 
-//#include <omp.h>
-
+// 1D only: the derivative-construction expression `{field.Size()}` is a
+// 1-element std::array, and the finite-difference body assumes a scalar
+// coordinate per index. Generalizing to N-D would need a per-axis stencil.
 template <std::size_t SpatialDimension, typename T>
-numerical_sandbox::Field<SpatialDimension, T> d_dx(const numerical_sandbox::Field<SpatialDimension, T>& field) {
-  // Placeholder for a function that computes the derivative of the field with respect to x.
-  // This is just an example and does not perform any actual computation.
-  numerical_sandbox::Field<SpatialDimension, T> derivative("d"+field.name+"_dx", {field.data.size()});
-  derivative.SetLocationFunction([&field](std::size_t i) { return field.Location(i); });
+  requires (SpatialDimension == 1)
+numerical_sandbox::Field<SpatialDimension, T> d_dx(
+    const numerical_sandbox::Field<SpatialDimension, T>& field) {
+  numerical_sandbox::Field<SpatialDimension, T> derivative(
+      "d" + field.Name() + "_dx", {field.Size()});
+  derivative.SetLocationFunction(
+      [&field](std::array<std::size_t, SpatialDimension> idx) {
+        return field.Location(idx);
+      });
 
-  // Handle boundary conditions - Do this in a more general way later. This is just an example using finite difference approximations.
-  //derivative(0) = (field(1) - field(0)) / (field.Location(1) - field.Location(0));  // Forward difference approximation at the left boundary.
-  //derivative(field.data.size() - 1) = (field(field.data.size() - 1) - field(field.data.size() - 2)) / (field.Location(field.data.size() - 1) - field.Location(field.data.size() - 2));  // Backward difference approximation at the right boundary.
-  //for (std::size_t i : std::views::iota(std::size_t(1), field.data.size() - 1)) {
-  //  derivative(i) = (field(i+1) - field(i-1)) / (2 * (field.Location(i+1) - field.Location(i-1)));  // Example: central difference approximation.
-  //}
+  // Helper that pulls out the scalar x-coordinate from the array-typed
+  // Location signature.
+  const auto x = [&field](std::size_t i) {
+    return field.Location({i})[0];
+  };
 
-  // lambda function to compute finite difference approximation
-  auto finite_difference = [&field](std::size_t i) {
+  auto finite_difference = [&field, &x](std::size_t i) {
     if (i == 0) {
-      return (field(1) - field(0)) / (field.Location(1) - field.Location(0));  // Forward difference approximation at the left boundary.
-    } else if (i == field.data.size() - 1) {
-      return (field(field.data.size() - 1) - field(field.data.size() - 2)) / (field.Location(field.data.size() - 1) - field.Location(field.data.size() - 2));  // Backward difference approximation at the right boundary.
+      // Forward difference at the left boundary.
+      return (field(1) - field(0)) / (x(1) - x(0));
+    } else if (i == field.Size() - 1) {
+      // Backward difference at the right boundary.
+      const std::size_t n = field.Size();
+      return (field(n - 1) - field(n - 2)) / (x(n - 1) - x(n - 2));
     } else {
-      return (field(i+1) - field(i-1)) / (field.Location(i+1) - field.Location(i-1));  // Example: central difference approximation.
+      // Central difference in the interior.
+      return (field(i + 1) - field(i - 1)) / (x(i + 1) - x(i - 1));
     }
   };
 
-  // Serial execution
   for (std::size_t i : field.Indices()) {
-    derivative(i) = finite_difference(i); 
+    derivative(i) = finite_difference(i);
   }
-
-  //// openmp execution
-  //#pragma omp parallel for
-  //for (std::size_t i = 0; i < field.Size(); ++i) {
-  //  derivative(i) = finite_difference(i); 
-  //}
-
-  //// Ask for parallel execution... you might not get it
-  //const auto indices = std::vector<std::size_t>(field.Indices().begin(), field.Indices().end());
-  //std::for_each(std::execution::par, indices.begin(), indices.end(), [&](std::size_t i) {
-  //  derivative(i) = finite_difference(i); 
-  //});
 
   return derivative;
 }
@@ -72,11 +67,10 @@ int main() {
   // Time stepping
   const double t_final = 1.0;
   const double dt = 0.01;
-  const double c = 1.0;  // Example wave speed for a simple advection equation.
+  const double c = 1.0;  // wave speed for a simple advection equation
 
   // IO
-  const size_t write_interval = 10;
-
+  const std::size_t write_interval = 10;
 
   /////////////////////////////////////////////////////////////////////////////
   // Set up data structures
@@ -84,31 +78,22 @@ int main() {
   auto grid = std::make_shared<nsb::UniformCartesianGrid<1>>(x_min, x_max, n_points);
 
   nsb::Field<1, double> field("field_name", {grid->NumPoints()});
-  field.SetLocationFunction([grid](std::size_t i) { return grid->Point(i).x(); });
+  field.SetLocationFunction([grid](std::array<std::size_t, 1> idx) {
+    return std::array<double, 1>{grid->Point(idx[0]).x()};
+  });
 
   /////////////////////////////////////////////////////////////////////////////
   // Initial Condition
   /////////////////////////////////////////////////////////////////////////////
-  //// Associate each index in the fild with a value based on the grid point's x-coordinate.
-  //for (std::size_t i = 0; i < uniform_cartesian_grid.NumPoints(); ++i) {
-  //  double x = uniform_cartesian_grid.GetPoint(i).x;
-  //  field.data[i] = std::sin(x);  // Example: field value is sin(x) at each grid point.
-  //}
-
-  //for (const std::size_t i : uniform_cartesian_grid.Indices()) {
-  //  const double x = uniform_cartesian_grid.Point(i).x;
-  //  field(i) = std::sin(x);  // Example: field value is sin(x) at each grid point.
-  //}
-
   for (std::size_t i : field.Indices()) {
-    const double x = field.Location(i);  // Get the x-coordinate corresponding to index i.
-    field(i) = std::sin(x);  // Example: field value is sin(x) at each grid point.
+    const double x = field.Location({i})[0];
+    field(i) = std::sin(x);
   }
 
   auto start = std::chrono::high_resolution_clock::now();
   auto df_dx = d_dx(field);
   auto end = std::chrono::high_resolution_clock::now();
-  
+
   std::chrono::duration<double> elapsed = end - start;
   std::cout << "d_dx(field) took " << elapsed.count() << " seconds.\n";
 
@@ -116,7 +101,7 @@ int main() {
   // Time stepping
   /////////////////////////////////////////////////////////////////////////////
   double t = 0.0;
-  size_t time_step = 0;
+  std::size_t time_step = 0;
 
   auto file_id = nsb::CreateHDF5File("output.h5");
 
@@ -126,25 +111,25 @@ int main() {
 
   auto time_steps = nsb::CreateHDF5Group(file_id, "time_step");
 
-  auto WriteTimeStep2HDF5 = [&time_steps](const nsb::Field<1, double>& field, const size_t time_step, const double t) {
+  auto WriteTimeStep2HDF5 = [&time_steps](const nsb::Field<1, double>& field,
+                                          const std::size_t time_step,
+                                          const double t) {
     auto step = nsb::CreateHDF5Group(time_steps, std::to_string(time_step));
     nsb::WriteHDF5(field, step);
     nsb::WriteHDF5Attribute(step, "time_step", time_step);
     nsb::WriteHDF5Attribute(step, "time", t);
     nsb::CloseHDF5Group(step);
   };
-  // Write the initial condition to HDF5 before starting the time stepping loop.
   WriteTimeStep2HDF5(field, time_step, t);
-
 
   while (t < t_final) {
     t += dt;
     ++time_step;
 
-    auto df_dx = d_dx(field);  // Recompute the spatial derivative after updating the field.
-    // Example: simple forward Euler time stepping for an advection equation.
+    auto df_dx = d_dx(field);
+    // Simple forward Euler for an advection equation.
     for (std::size_t i : field.Indices()) {
-      field(i) += -c * df_dx(i) * dt;  // Update field value based on its spatial derivative.
+      field(i) += -c * df_dx(i) * dt;
     }
 
     if (time_step % write_interval == 0) {
@@ -156,18 +141,17 @@ int main() {
   nsb::CloseHDF5File(file_id);
 
   /////////////////////////////////////////////////////////////////////////////
-  // Post run printout - just an example of how to access the data in the field and print it out.
+  // Post run printout — accessor demo over the field's Indices().
   /////////////////////////////////////////////////////////////////////////////
-  // Generator for putting x values in a vector for printing. This is just an example and does not perform any actual computation.
-  //std::vector<double> x(std::from_range, grid->Indices() | std::views::transform([grid](std::size_t i) { return grid->Point(i).x; }));
-
-  std::vector<double> x_values(    std::from_range, field.Indices() | std::views::transform([&field](std::size_t i) { return field.Location(i); }));
-  std::vector<double> field_values(std::from_range, field.Indices() | std::views::transform([&field](std::size_t i) { return field(i); }));
-  std::vector<double> df_dx_values(std::from_range, df_dx.Indices() | std::views::transform([&df_dx](std::size_t i) { return df_dx(i); }));
-
-  //std::print("x = {}\n", x_values);
-  //std::print("field = {}\n", field_values);
-  //std::print("df_dx = {}\n", df_dx_values);
+  std::vector<double> x_values(std::from_range,
+                                field.Indices() | std::views::transform(
+                                    [&field](std::size_t i) { return field.Location({i})[0]; }));
+  std::vector<double> field_values(std::from_range,
+                                    field.Indices() | std::views::transform(
+                                        [&field](std::size_t i) { return field(i); }));
+  std::vector<double> df_dx_values(std::from_range,
+                                    df_dx.Indices() | std::views::transform(
+                                        [&df_dx](std::size_t i) { return df_dx(i); }));
 
   return 0;
 }

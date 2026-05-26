@@ -1,93 +1,185 @@
 module;
-#include <cstddef>
-#include <string>
 #include <array>
-#include <vector>
-#include <memory>
-#include <ranges>
+#include <concepts>
+#include <cstddef>
 #include <functional>
-// #include <iostream>
-// #include <fstream>
+#include <ranges>
+#include <span>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
 
 export module field;
 
 namespace numerical_sandbox {
 
-enum class FieldLocation { CellCentered, FaceCentered };
-
-export template <std::size_t SpatialDimension, typename T>
-class Field {
-  static_assert(SpatialDimension == 1 || SpatialDimension == 2 || SpatialDimension == 3, "Field only supports dimensions 1, 2, or 3.");
- public:
-  Field(const std::string field_name, const std::array<std::size_t, SpatialDimension> num_data);
-
-  const std::string name;
-  std::vector<T> data;
-
-//  // Getter function for data access, can be bound to another object's method
-//  std::function<T(std::size_t)> Location;
+// Non-owning row-major view over a flat buffer — equivalent to
+// std::mdspan<T, std::dextents<std::size_t, SpatialDimension>> with
+// layout_right. Used now because libstdc++ 15 (every CI image) ships no
+// <mdspan> header. Master plan step F2 swaps this
+// for std::mdspan once the spack mdspan package lands; the variadic
+// operator() surface is chosen so the swap is mechanical (view(i, j) →
+// view[i, j]).
 //
-//  // Set the getter function
-//  template <typename Callable>
-//  void SetLocation(Callable&& func) {
-//    Location = std::forward<Callable>(func);
-//  }
+// T may be const-qualified for read-only views; operator() returns T& which
+// becomes const T& in that case. The view is shallow-const: a const view
+// still grants T& to the underlying buffer (mirrors std::span / mdspan).
+export template <std::size_t SpatialDimension, typename T>
+  requires (SpatialDimension >= 1 && SpatialDimension <= 3)
+class FlatView {
+ public:
+  constexpr FlatView(T* data, std::array<std::size_t, SpatialDimension> extents) noexcept
+      : data_(data), extents_(extents) {}
 
-  // Example usage: T value = Location(index);
-
-  //bool operator==(const Field<SpatialDimension,T>&) const = default;
-  
-  bool operator==(const Field<1,T>& other) const {
-      return name == other.name && data == other.data;
+  // Fold-based row-major offset: ((i0 * e1 + i1) * e2 + i2) * ... + i_{N-1}.
+  // Last axis varies fastest, matching HDF5 / numpy / std::mdspan
+  // layout_right. e0 deliberately does not appear in the product.
+  template <std::convertible_to<std::size_t>... Idx>
+    requires (sizeof...(Idx) == SpatialDimension)
+  constexpr T& operator()(Idx... idx) const {
+    const std::array<std::size_t, SpatialDimension> indices{static_cast<std::size_t>(idx)...};
+    std::size_t flat = 0;
+    for (std::size_t k = 0; k < SpatialDimension; ++k) {
+      flat = flat * extents_[k] + indices[k];
+    }
+    return data_[flat];
   }
+
+  constexpr const std::array<std::size_t, SpatialDimension>& extents() const noexcept {
+    return extents_;
+  }
+  constexpr T* data() const noexcept { return data_; }
+
+ private:
+  T* data_;
+  std::array<std::size_t, SpatialDimension> extents_;
 };
 
-// 1D specialization
-template <typename T>
-class Field<1, T> {
- public: 
-  Field(const std::string field_name, const std::array<std::size_t, 1> num_data) : name(field_name), data(num_data[0]) {};
+export template <std::size_t SpatialDimension, typename T>
+  requires (SpatialDimension >= 1 && SpatialDimension <= 3)
+class Field {
+ public:
+  Field(std::string field_name, std::array<std::size_t, SpatialDimension> extents)
+      : name_(std::move(field_name)),
+        data_(Product(extents)),
+        extents_(extents) {}
 
-  const std::string name;
-  std::vector<T> data;  
+  const std::string& Name() const noexcept { return name_; }
 
+  constexpr std::size_t Size() const noexcept { return data_.size(); }
+  constexpr std::size_t Extent(std::size_t axis) const noexcept { return extents_[axis]; }
+
+  // Spanned view of the flat buffer. Span has no resize op, so handing one
+  // out cannot break the invariant data_.size() == Product(extents_).
+  std::span<T> Data() noexcept { return std::span<T>(data_); }
+  std::span<const T> Data() const noexcept { return std::span<const T>(data_); }
+
+  // Flat linear range over the whole field. Mirrors Grid<SD>::Indices().
   auto Indices() const {
-      return std::ranges::iota_view{std::size_t(0), data.size()};
+    return std::views::iota(std::size_t{0}, Size());
   }
 
-  std::function<T(std::size_t)> Location;
+  // Per-axis index range.
+  template <std::size_t Axis>
+    requires (Axis < SpatialDimension)
+  auto IndicesAlong() const {
+    return std::views::iota(std::size_t{0}, extents_[Axis]);
+  }
 
+  // Multi-index structured iteration — distinct from flat Indices(). At
+  // SpatialDimension == 1 this yields 1-tuples; 1D call sites use the flat
+  // Indices() instead.
+  auto StructuredIndices() const {
+    return [this]<std::size_t... Axis>(std::index_sequence<Axis...>) {
+      return std::views::cartesian_product(this->template IndicesAlong<Axis>()...);
+    }(std::make_index_sequence<SpatialDimension>{});
+  }
+
+  // Row-major views over the flat buffer. To swaps the return type to
+  // std::mdspan; the variadic operator() surface stays the same.
+  auto View() {
+    return FlatView<SpatialDimension, T>(data_.data(), extents_);
+  }
+
+  auto View() const {
+    return FlatView<SpatialDimension, const T>(data_.data(), extents_);
+  }
+
+  // Element access — forwards to the view's variadic operator().
+  template <std::convertible_to<std::size_t>... Idx>
+    requires (sizeof...(Idx) == SpatialDimension)
+  T& operator()(Idx... idx) {
+    return View()(idx...);
+  }
+
+  template <std::convertible_to<std::size_t>... Idx>
+    requires (sizeof...(Idx) == SpatialDimension)
+  const T& operator()(Idx... idx) const {
+    return View()(idx...);
+  }
+
+  // Bounds-checked element access.
+  template <std::convertible_to<std::size_t>... Idx>
+    requires (sizeof...(Idx) == SpatialDimension)
+  T& At(Idx... idx) {
+    CheckBounds(static_cast<std::size_t>(idx)...);
+    return (*this)(idx...);
+  }
+
+  template <std::convertible_to<std::size_t>... Idx>
+    requires (sizeof...(Idx) == SpatialDimension)
+  const T& At(Idx... idx) const {
+    CheckBounds(static_cast<std::size_t>(idx)...);
+    return (*this)(idx...);
+  }
+
+  // Location: setter takes any callable; the calling form is a member
+  // function that forwards to the stored std::function. Calling Location()
+  // before any setter has been run throws std::bad_function_call (same as
+  // invoking an empty std::function).
   template <typename Callable>
   void SetLocationFunction(Callable&& func) {
-    Location = std::forward<Callable>(func);
+    location_ = std::forward<Callable>(func);
   }
 
-  std::size_t Size() const { return data.size(); }
-
-  // Non-const version for setting values
-  T& operator()(const size_t index) {
-      return data[index];
-  }
-  
-  // Const version for read-only access
-  const T& operator()(const size_t index) const {
-      return data[index];
+  std::array<double, SpatialDimension> Location(std::array<std::size_t, SpatialDimension> idx) const {
+    return location_(idx);
   }
 
-  // Non-const version for setting values
-  T& At(const size_t index) {
-      return data.at(index);
-  }
-  
-  // Const version for read-only access
-  const T& At(const size_t index) const {
-      return data.at(index);
+  // Hand-written because std::function is not equality-comparable, so a
+  // defaulted operator== would be ill-formed. Compares the value-bearing
+  // members only (location_ is intentionally excluded).
+  bool operator==(const Field& other) const {
+    return name_ == other.name_ &&
+           extents_ == other.extents_ &&
+           data_ == other.data_;
   }
 
-  //bool operator==(const Field<1,T>&) const = default;
-  bool operator==(const Field<1,T>& other) const {
-      return name == other.name && data == other.data;
+ private:
+  template <std::convertible_to<std::size_t>... Idx>
+    requires (sizeof...(Idx) == SpatialDimension)
+  void CheckBounds(Idx... idx) const {
+    const std::array<std::size_t, SpatialDimension> indices{static_cast<std::size_t>(idx)...};
+    for (std::size_t k = 0; k < SpatialDimension; ++k) {
+      if (indices[k] >= extents_[k]) {
+        throw std::out_of_range("Field index out of range.");
+      }
+    }
   }
+
+  static std::size_t Product(const std::array<std::size_t, SpatialDimension>& a) {
+    std::size_t total = 1;
+    for (std::size_t e : a) {
+      total *= e;
+    }
+    return total;
+  }
+
+  std::string name_;
+  std::vector<T> data_;
+  std::function<std::array<double, SpatialDimension>(std::array<std::size_t, SpatialDimension>)> location_;
+  std::array<std::size_t, SpatialDimension> extents_;
 };
 
 }  // namespace numerical_sandbox

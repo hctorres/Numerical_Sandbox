@@ -104,6 +104,65 @@ TEST_F(FieldIOTest, WriteToGroup) {
   H5Fclose(file_id);
 }
 
+TEST_F(FieldIOTest, WriteToFreshFile2D) {
+  Field<2, double> field("test_field_2d", {std::size_t(3), std::size_t(4)});
+  WriteHDF5(field, test_file);
+  EXPECT_TRUE(std::filesystem::exists(test_file));
+
+  hid_t file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  EXPECT_GE(file_id, 0);
+  EXPECT_GT(H5Lexists(file_id, "test_field_2d", H5P_DEFAULT), 0);
+  H5Fclose(file_id);
+}
+
+TEST_F(FieldIOTest, DatasetShapeMatchesFieldSize2D) {
+  const std::size_t ni = 3;
+  const std::size_t nj = 5;
+  Field<2, double> field("test_field_2d", {ni, nj});
+  WriteHDF5(field, test_file);
+
+  hid_t file_id  = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  hid_t dset_id  = H5Dopen2(file_id, "test_field_2d", H5P_DEFAULT);
+  hid_t space_id = H5Dget_space(dset_id);
+
+  EXPECT_EQ(2, H5Sget_simple_extent_ndims(space_id));
+  hsize_t dims[2] = {0, 0};
+  H5Sget_simple_extent_dims(space_id, dims, nullptr);
+  EXPECT_EQ(dims[0], ni);
+  EXPECT_EQ(dims[1], nj);
+
+  H5Sclose(space_id);
+  H5Dclose(dset_id);
+  H5Fclose(file_id);
+}
+
+TEST_F(FieldIOTest, DataRoundTrips2D) {
+  const std::size_t ni = 3;
+  const std::size_t nj = 4;
+  Field<2, double> field("temperature_2d", {ni, nj});
+  for (std::size_t i = 0; i < ni; ++i) {
+    for (std::size_t j = 0; j < nj; ++j) {
+      field(i, j) = static_cast<double>(i * 100 + j);
+    }
+  }
+  WriteHDF5(field, test_file);
+
+  std::vector<double> read_back(ni * nj);
+  hid_t file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  hid_t dset_id = H5Dopen2(file_id, "temperature_2d", H5P_DEFAULT);
+  H5Dread(dset_id, H5T_NATIVE_DOUBLE, H5S_ALL, H5S_ALL, H5P_DEFAULT,
+          read_back.data());
+  H5Dclose(dset_id);
+  H5Fclose(file_id);
+
+  // Row-major: last axis varies fastest.
+  for (std::size_t i = 0; i < ni; ++i) {
+    for (std::size_t j = 0; j < nj; ++j) {
+      EXPECT_EQ(read_back[i * nj + j], field(i, j));
+    }
+  }
+}
+
 TEST_F(FieldIOTest, MultipleFieldsSameGroup) {
   const std::size_t n = 5;
   Field<1, double> field_a("test_field_1", {n});

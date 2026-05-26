@@ -22,7 +22,7 @@ constexpr std::array<const char*, 3> kAxisNames{"x", "y", "z"};
 // Axis-Axis coordinate at axis-index i, with all other axis indices held at
 // 0. Fold expands to grid.Point((0 if K!=Axis else i, ...)), which degenerates
 // to the flat Point(std::size_t) at SpatialDimension == 1 and uses the
-// variadic Point(Is...) at SpatialDimension >= 2.
+// variadic Point(Idx...) at SpatialDimension >= 2.
 template <std::size_t Axis, std::size_t SpatialDimension>
 double AxisCoordinateAt(const UniformCartesianGrid<SpatialDimension>& grid, std::size_t i) {
     return [&]<std::size_t... K>(std::index_sequence<K...>) {
