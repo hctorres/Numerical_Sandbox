@@ -3,15 +3,20 @@
 ###############################################################################
 # Local wrapper for build_and_run.sh
 #
-# This script activates the numerical_sandbox spack environment, then calls
+# This script activates a numerical_sandbox spack environment, then calls
 # build_and_run.sh. Use this for local development. CI and Docker containers
 # call build_and_run.sh directly since the environment is already active.
+#
+# Usage:
+#   local_build_and_run.sh [--env_name <name>] [--debug]
+#
+# Defaults:
+#   --env_name  numerical_sandbox
+#
+# Examples:
+#   bash local_build_and_run.sh
+#   bash local_build_and_run.sh --env_name numerical_sandbox_mdspan
 ###############################################################################
-
-# You can set the DEBUG environment variable to 1 to enable debugging features in this script.
-if [[ "${DEBUG:-0}" == "1" ]]; then
-    set -x  # Print each command before executing it
-fi
 
 set -e  # Exit immediately if a command exits with a non-zero status
 set -u  # Treat expanding empty variables as an error
@@ -26,6 +31,45 @@ if [[ ! -d "$NSB_ROOT" ]]; then
 fi
 
 ###############################################################################
+# Argument Parsing
+###############################################################################
+
+spack_environment_name="numerical_sandbox"
+debug=0
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --env_name)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: --env_name requires a value." >&2
+                exit 1
+            fi
+            spack_environment_name="$2"
+            shift 2
+            ;;
+        --debug)
+            debug=1
+            shift
+            ;;
+        -h|--help)
+            grep '^# ' "$0" | head -16
+            exit 0
+            ;;
+        *)
+            echo "Error: unknown argument: $1" >&2
+            echo "Usage: $0 [--env_name <name>] [--debug]" >&2
+            exit 1
+            ;;
+    esac
+done
+
+if [[ "$debug" == "1" ]]; then
+    set -x  # Print each command before executing it
+fi
+
+echo "Using spack environment: $spack_environment_name"
+
+###############################################################################
 # Activate the spack environment
 ###############################################################################
 
@@ -34,10 +78,10 @@ if ! command -v spack &> /dev/null; then
     exit 1
 fi
 
-if spack env list | grep --word-regexp --quiet "numerical_sandbox"; then
-    spack env activate numerical_sandbox
+if spack env list | grep --word-regexp --quiet "$spack_environment_name"; then
+    spack env activate "$spack_environment_name"
 else
-    echo "Error: spack environment 'numerical_sandbox' not found. You need to create it before running this script." >&2
+    echo "Error: spack environment '$spack_environment_name' not found. You need to create it before running this script." >&2
     exit 1
 fi
 
@@ -45,4 +89,10 @@ fi
 # Run the build
 ###############################################################################
 
-bash "$NSB_ROOT/build_and_run.sh"
+# Translate our --debug flag into the DEBUG env var consumed by build_and_run.sh
+# (separate script, not part of this rename).
+if [[ "$debug" == "1" ]]; then
+    DEBUG=1 bash "$NSB_ROOT/build_and_run.sh"
+else
+    bash "$NSB_ROOT/build_and_run.sh"
+fi

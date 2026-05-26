@@ -1,0 +1,30 @@
+# Spack environment for the F2 spike: numerical_sandbox + kokkos mdspan
+# (header-only with +stdheaders so #include <mdspan> resolves under
+# libstdc++ 15). Created sibling to spack.yaml so the existing
+# numerical_sandbox environment is untouched.
+spack:
+  specs:
+  - group: compiler
+    specs:
+    - llvm
+  - group: apps
+    needs: [compiler]
+    specs:
+    - cmake
+    - ninja
+    - googletest
+    - hdf5
+    - mdspan@stable +stdheaders
+  packages:
+    c:
+      prefer:
+      - llvm
+    cxx:
+      prefer:
+      - llvm
+    fortran:
+      prefer:
+      - llvm
+  view: true
+  concretizer:
+    unify: true
