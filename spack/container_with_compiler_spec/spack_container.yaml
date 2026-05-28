@@ -10,6 +10,7 @@ spack:
     - ninja
     - googletest
     - hdf5
+    - mdspan@stable +stdheaders
   packages:
     all:
       prefer:

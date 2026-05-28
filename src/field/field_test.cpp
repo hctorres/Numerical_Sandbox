@@ -179,7 +179,7 @@ TEST_F(Field2DTest, At) {
   EXPECT_THROW(field.At(std::size_t{0}, num_elements[1]), std::out_of_range);
 }
 
-// Confirms FlatView is row-major (layout_right): &field(i, j) - &field(0, 0)
+// Confirms the field view is row-major (layout_right): &field(i, j) - &field(0, 0)
 // must equal i * nj + j. Last axis varies fastest, matching the I1 HDF5
 // no-transpose contract.
 TEST_F(Field2DTest, LayoutInvariant) {

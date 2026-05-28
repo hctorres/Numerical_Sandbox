@@ -2,6 +2,7 @@ module;
 #include <array>
 #include <concepts>
 #include <cstddef>
+#include <experimental/mdspan>
 #include <functional>
 #include <ranges>
 #include <span>
@@ -13,48 +14,6 @@ module;
 export module field;
 
 namespace numerical_sandbox {
-
-// Non-owning row-major view over a flat buffer — equivalent to
-// std::mdspan<T, std::dextents<std::size_t, SpatialDimension>> with
-// layout_right. Used now because libstdc++ 15 (every CI image) ships no
-// <mdspan> header. Master plan step F2 swaps this
-// for std::mdspan once the spack mdspan package lands; the variadic
-// operator() surface is chosen so the swap is mechanical (view(i, j) →
-// view[i, j]).
-//
-// T may be const-qualified for read-only views; operator() returns T& which
-// becomes const T& in that case. The view is shallow-const: a const view
-// still grants T& to the underlying buffer (mirrors std::span / mdspan).
-export template <std::size_t SpatialDimension, typename T>
-  requires (SpatialDimension >= 1 && SpatialDimension <= 3)
-class FlatView {
- public:
-  constexpr FlatView(T* data, std::array<std::size_t, SpatialDimension> extents) noexcept
-      : data_(data), extents_(extents) {}
-
-  // Fold-based row-major offset: ((i0 * e1 + i1) * e2 + i2) * ... + i_{N-1}.
-  // Last axis varies fastest, matching HDF5 / numpy / std::mdspan
-  // layout_right. e0 deliberately does not appear in the product.
-  template <std::convertible_to<std::size_t>... Idx>
-    requires (sizeof...(Idx) == SpatialDimension)
-  constexpr T& operator()(Idx... idx) const {
-    const std::array<std::size_t, SpatialDimension> indices{static_cast<std::size_t>(idx)...};
-    std::size_t flat = 0;
-    for (std::size_t k = 0; k < SpatialDimension; ++k) {
-      flat = flat * extents_[k] + indices[k];
-    }
-    return data_[flat];
-  }
-
-  constexpr const std::array<std::size_t, SpatialDimension>& extents() const noexcept {
-    return extents_;
-  }
-  constexpr T* data() const noexcept { return data_; }
-
- private:
-  T* data_;
-  std::array<std::size_t, SpatialDimension> extents_;
-};
 
 export template <std::size_t SpatialDimension, typename T>
   requires (SpatialDimension >= 1 && SpatialDimension <= 3)
@@ -96,27 +55,29 @@ class Field {
     }(std::make_index_sequence<SpatialDimension>{});
   }
 
-  // Row-major views over the flat buffer. To swaps the return type to
-  // std::mdspan; the variadic operator() surface stays the same.
+  // Row-major (layout_right) mdspan views over the flat buffer — the same
+  // element order as HDF5 / numpy. operator() forwards element access here.
   auto View() {
-    return FlatView<SpatialDimension, T>(data_.data(), extents_);
+    return std::mdspan<T, std::dextents<std::size_t, SpatialDimension>>(
+        data_.data(), extents_);
   }
 
   auto View() const {
-    return FlatView<SpatialDimension, const T>(data_.data(), extents_);
+    return std::mdspan<const T, std::dextents<std::size_t, SpatialDimension>>(
+        data_.data(), extents_);
   }
 
-  // Element access — forwards to the view's variadic operator().
+  // Element access — forwards to the mdspan view's multidimensional subscript.
   template <std::convertible_to<std::size_t>... Idx>
     requires (sizeof...(Idx) == SpatialDimension)
   T& operator()(Idx... idx) {
-    return View()(idx...);
+    return View()[idx...];
   }
 
   template <std::convertible_to<std::size_t>... Idx>
     requires (sizeof...(Idx) == SpatialDimension)
   const T& operator()(Idx... idx) const {
-    return View()(idx...);
+    return View()[idx...];
   }
 
   // Bounds-checked element access.

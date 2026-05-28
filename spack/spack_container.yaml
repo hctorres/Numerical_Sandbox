@@ -4,6 +4,7 @@ spack:
   - ninja
   - googletest
   - hdf5
+  - mdspan@stable +stdheaders
   view: true
   concretizer:
     unify: true

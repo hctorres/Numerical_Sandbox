@@ -3,6 +3,7 @@ target_sources(field
     PUBLIC
     FILE_SET CXX_MODULES FILES field.cppm
 )
+target_link_libraries(field PUBLIC mdspan::mdspan)
 set_strict_target_flags(field)
 
 add_library(field_io)
