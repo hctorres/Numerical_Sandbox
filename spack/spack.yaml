@@ -1,14 +1,8 @@
-# This is a Spack Environment file.
-#
-# It describes a set of packages to be installed, along with
-# configuration settings.
 spack:
-  # add package specs to the `specs` list
   specs:
   - group: compiler
     specs:
     - llvm
-    #- "gcc@15.2:"
   - group: apps
     needs: [compiler]
     specs:
@@ -16,24 +10,17 @@ spack:
     - ninja
     - googletest
     - hdf5
+    - mdspan@stable +stdheaders
   packages:
-    c: 
+    c:
       prefer:
       - llvm
-      #- "gcc@15.2:"
     cxx:
       prefer:
       - llvm
-      #- "gcc@15.2:"
     fortran:
       prefer:
       - llvm
-      #- "gcc@15.2:"
   view: true
-  #view:
-  #  default:
-  #    root: .spack-env/view
-  #    exclude:
-  #      - llvm
   concretizer:
     unify: true

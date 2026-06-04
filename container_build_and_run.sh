@@ -7,14 +7,36 @@
 # container (built by spack/build_spack_docker_container.sh). The container's
 # Dockerfile sets CC/CXX to clang-21, so build_and_run.sh's CXX check is
 # satisfied without extra setup.
+#
+# Usage:
+#   container_build_and_run.sh [--debug]
 ###############################################################################
-
-if [[ "${DEBUG:-0}" == "1" ]]; then
-    set -x
-fi
 
 set -e
 set -u
+
+debug=0
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --debug)
+            debug=1
+            shift
+            ;;
+        -h|--help)
+            grep '^# ' "$0" | head -12
+            exit 0
+            ;;
+        *)
+            echo "Error: unknown argument: $1" >&2
+            echo "Usage: $0 [--debug]" >&2
+            exit 1
+            ;;
+    esac
+done
+
+if [[ "$debug" == "1" ]]; then
+    set -x
+fi
 
 if [[ -z "${NSB_ROOT:-}" ]]; then
     echo "Error: NSB_ROOT environment variable is not set. It should point to where you cloned the numerical sandbox repository." >&2
@@ -32,13 +54,17 @@ if ! command -v docker &> /dev/null; then
     exit 1
 fi
 
+inner_args=()
+if [[ "$debug" == "1" ]]; then
+    inner_args+=(--debug)
+fi
+
 # Mount the repo read-only at /workspace/Numerical-Sandbox; the build directory
 # (~/nsb_build inside the container) lives in the container's tmpfs and is
 # discarded when the container exits.
 docker run --rm \
     -v "$NSB_ROOT":/workspace/Numerical-Sandbox:ro \
     -e NSB_ROOT=/workspace/Numerical-Sandbox \
-    -e DEBUG="${DEBUG:-0}" \
     -e DOXYGEN="${DOXYGEN:-0}" \
     "$image_tag" \
-    bash /workspace/Numerical-Sandbox/build_and_run.sh
+    bash /workspace/Numerical-Sandbox/build_and_run.sh "${inner_args[@]}"

@@ -8,14 +8,15 @@
 # call build_and_run.sh directly since the environment is already active.
 #
 # Usage:
-#   local_build_and_run.sh [--env_name <name>] [--debug]
+#   local_build_and_run.sh [--env_name <name>] [--build_dir <path>] [--debug]
 #
 # Defaults:
-#   --env_name  numerical_sandbox
+#   --env_name   numerical_sandbox
+#   --build_dir  ~/nsb_build  (forwarded to build_and_run.sh)
 #
 # Examples:
 #   bash local_build_and_run.sh
-#   bash local_build_and_run.sh --env_name numerical_sandbox_mdspan
+#   bash local_build_and_run.sh --env_name other_env --build_dir ~/nsb_build_other_env
 ###############################################################################
 
 set -e  # Exit immediately if a command exits with a non-zero status
@@ -35,6 +36,7 @@ fi
 ###############################################################################
 
 spack_environment_name="numerical_sandbox"
+build_dir=""
 debug=0
 
 while [[ $# -gt 0 ]]; do
@@ -47,6 +49,14 @@ while [[ $# -gt 0 ]]; do
             spack_environment_name="$2"
             shift 2
             ;;
+        --build_dir)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: --build_dir requires a value." >&2
+                exit 1
+            fi
+            build_dir="$2"
+            shift 2
+            ;;
         --debug)
             debug=1
             shift
@@ -57,7 +67,7 @@ while [[ $# -gt 0 ]]; do
             ;;
         *)
             echo "Error: unknown argument: $1" >&2
-            echo "Usage: $0 [--env_name <name>] [--debug]" >&2
+            echo "Usage: $0 [--env_name <name>] [--build_dir <path>] [--debug]" >&2
             exit 1
             ;;
     esac
@@ -89,10 +99,12 @@ fi
 # Run the build
 ###############################################################################
 
-# Translate our --debug flag into the DEBUG env var consumed by build_and_run.sh
-# (separate script, not part of this rename).
-if [[ "$debug" == "1" ]]; then
-    DEBUG=1 bash "$NSB_ROOT/build_and_run.sh"
-else
-    bash "$NSB_ROOT/build_and_run.sh"
+inner_args=()
+if [[ -n "$build_dir" ]]; then
+    inner_args+=(--build_dir "$build_dir")
 fi
+if [[ "$debug" == "1" ]]; then
+    inner_args+=(--debug)
+fi
+
+bash "$NSB_ROOT/build_and_run.sh" "${inner_args[@]}"

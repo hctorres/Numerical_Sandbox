@@ -1,14 +1,56 @@
 #!/bin/bash
 
 ###############################################################################
-# User Input
+# Usage:
+#   build_and_run.sh [--build_dir <path>] [--debug]
+#
+# Defaults:
+#   --build_dir  ~/nsb_build
+#
+# Flags:
+#   --debug      Trace commands; force a clean Debug rebuild (-DCMAKE_BUILD_TYPE=Debug --fresh, --clean-first).
+#
+# Env vars (also honoured):
+#   DOXYGEN=1   Build Doxygen docs after the project build.
 ###############################################################################
 
-# Set the where the build directory will be created. You can change this to any location you prefer.
-build_dir=~/nsb_build
+set -e  # Exit immediately if a command exits with a non-zero status
+set -u  # Treat expanding empty variables as an error
 
-# You can set the DEBUG environment variable to 1 to enable debugging features in this script.
-if [[ "${DEBUG:-0}" == "1" ]]; then
+###############################################################################
+# Argument Parsing
+###############################################################################
+
+build_dir=~/nsb_build
+debug=0
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --build_dir)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: --build_dir requires a value." >&2
+                exit 1
+            fi
+            build_dir="$2"
+            shift 2
+            ;;
+        --debug)
+            debug=1
+            shift
+            ;;
+        -h|--help)
+            grep '^# ' "$0" | head -14
+            exit 0
+            ;;
+        *)
+            echo "Error: unknown argument: $1" >&2
+            echo "Usage: $0 [--build_dir <path>] [--debug]" >&2
+            exit 1
+            ;;
+    esac
+done
+
+if [[ "$debug" == "1" ]]; then
     set -x  # Print each command before executing it
 fi
 
@@ -20,10 +62,6 @@ fi
 ###############################################################################
 # Error Checking Pre-requisites... Should be true for all environments
 ###############################################################################
-
-set -e  # Exit immediately if a command exits with a non-zero status
-set -u  # Treat expanding empty variables as an error
-
 
 if [[ -z "${NSB_ROOT:-}" ]]; then
     echo "Error: NSB_ROOT environment variable is not set. It should point to where you cloned the numerical sandbox repository." >&2
@@ -54,19 +92,19 @@ fi
 # Build, Test, and Run the Code
 ###############################################################################
 
-# Generate the build directory. 
+# Generate the build directory.
 cmake_options=()
 cmake_options+=(-G Ninja)
 cmake_options+=("-DCMAKE_CXX_COMPILER=$CXX")
-if [[ "${DEBUG:-0}" == "1" ]]; then
+if [[ "$debug" == "1" ]]; then
     cmake_options+=("-DCMAKE_BUILD_TYPE=Debug")
     cmake_options+=("--fresh")
 fi
 cmake "${cmake_options[@]}" -S "$NSB_ROOT" -B "$build_dir"
 
-# Build the code. 
+# Build the code.
 cmake_build_options=()
-if [[ "${DEBUG:-0}" == "1" ]]; then
+if [[ "$debug" == "1" ]]; then
     cmake_build_options+=("--clean-first")
 else
     cmake_build_options+=("--parallel $(nproc)")
