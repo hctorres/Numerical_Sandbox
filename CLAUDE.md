@@ -252,3 +252,4 @@ These are tracked in the assistant's project memory (see `project_code_review.md
 - `Rectangle::operator==` uses exact `==` on `std::array<double, N>` for a parallelism check, which fails after ULP drift through `Line::Direction()`'s sqrt+divide.
 - `GridPoint<N>` and `Vertex<N>` duplicate each other; consolidation is pending.
 - `README.md` is one outdated line still referencing `NSB_DIR`.
+- Workflow-portability ideas (devcontainer, bootstrap script, spack buildcache, etc.) are parked in [`portability_followups.md`](portability_followups.md).
