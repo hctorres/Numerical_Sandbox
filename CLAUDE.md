@@ -243,13 +243,3 @@ Per project preference, do not surface code-review findings about disabled subdi
 `0_structured_mesh.cc` and `1_heat_equation.cpp` exist in the directory but are commented out in `CMakeLists.txt` and still reference deleted `Mesh`/`Case` targets — stale references, not working examples.
 
 `postprocess/animate_field.py` (untracked) consumes the layout written by `0_grid_with_field`; the other `postprocess/*.py` scripts are older / for stale workflows.
-
-## Known follow-ups
-
-These are tracked in the assistant's project memory (see `project_code_review.md`) but worth knowing when touching adjacent code:
-
-- `autoformat.sh` only globs `.h` and `.cc` (misses `.cpp` and `.cppm`) and uses `NSB_DIR` rather than the project's `NSB_ROOT`.
-- `Rectangle::operator==` uses exact `==` on `std::array<double, N>` for a parallelism check, which fails after ULP drift through `Line::Direction()`'s sqrt+divide.
-- `GridPoint<N>` and `Vertex<N>` duplicate each other; consolidation is pending.
-- `README.md` is one outdated line still referencing `NSB_DIR`.
-- Workflow-portability ideas (devcontainer, bootstrap script, spack buildcache, etc.) are parked in [`portability_followups.md`](portability_followups.md).
