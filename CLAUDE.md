@@ -75,10 +75,10 @@ ctest --test-dir ~/nsb_build --output-on-failure
 ctest --test-dir ~/nsb_build -R <test_name> --output-on-failure
 ```
 
-**Format code** (note: thin script; covers only `.h` / `.cc` via `find`, so `.cpp`, `.cppm`, and `.hpp` are **not** formatted; also reads `NSB_DIR`, not `NSB_ROOT`):
+**Format code** (clang-format, in place, over all C++ sources under `src/` — `.h`, `.hpp`, `.cc`, `.cpp`, `.cppm`). Resolves `NSB_ROOT` from the env or falls back to the enclosing git worktree, and requires `clang-format` on `PATH` (provided by the active Spack env):
 
 ```bash
-NSB_DIR=$NSB_ROOT bash autoformat.sh
+bash autoformat.sh
 ```
 
 ### Verification protocol
