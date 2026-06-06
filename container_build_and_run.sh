@@ -9,26 +9,39 @@
 # satisfied without extra setup.
 #
 # Usage:
-#   container_build_and_run.sh [--debug]
+#   container_build_and_run.sh [--debug] [--image <tag>]
+#
+# Flags:
+#   --image <tag>  Container image to build and test in
+#                  (default ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm).
 ###############################################################################
 
 set -e
 set -u
 
 debug=0
+image_tag="ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm"
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --debug)
             debug=1
             shift
             ;;
+        --image)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: --image requires a value." >&2
+                exit 1
+            fi
+            image_tag="$2"
+            shift 2
+            ;;
         -h|--help)
-            grep '^# ' "$0" | head -12
+            grep '^# ' "$0" | head -10
             exit 0
             ;;
         *)
             echo "Error: unknown argument: $1" >&2
-            echo "Usage: $0 [--debug]" >&2
+            echo "Usage: $0 [--debug] [--image <tag>]" >&2
             exit 1
             ;;
     esac
@@ -54,8 +67,6 @@ if [[ ! -d "$NSB_ROOT" ]]; then
     echo "Error: NSB_ROOT environment variable does not point to a valid directory." >&2
     exit 1
 fi
-
-image_tag="${NSB_CONTAINER_IMAGE:-ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm}"
 
 if ! command -v docker &> /dev/null; then
     echo "Error: docker command not found." >&2

@@ -56,7 +56,7 @@ Doxygen docs are gated by `DOXYGEN=1` read directly by `build_and_run.sh` — `D
 
 ```bash
 NSB_ROOT=/path/to/repo bash container_build_and_run.sh
-# Override image: NSB_CONTAINER_IMAGE=<other-tag> bash container_build_and_run.sh
+# Override image: bash container_build_and_run.sh --image <other-tag>
 ```
 
 This runs `build_and_run.sh` inside `ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm` with the repo mounted read-only at `/workspace/Numerical-Sandbox`. The build dir lives in container tmpfs and is discarded on exit.
