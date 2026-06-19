@@ -13,10 +13,6 @@
 #                the resolved config; run a forced fresh install; emit a
 #                build-graph DOT (and SVG, if `dot` is available).
 #
-# Examples:
-#   bash create_spack_environment.sh
-#   bash create_spack_environment.sh --env_name numerical_sandbox_mdspan \
-#                                    --yaml_file $NSB_ROOT/spack/spack_mdspan.yaml
 ###############################################################################
 
 set -e  # Exit immediately if a command exits with a non-zero status

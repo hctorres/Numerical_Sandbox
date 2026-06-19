@@ -9,7 +9,7 @@ spack:
     - cmake
     - ninja
     - googletest
-    - hdf5
+    - hdf5 ~mpi
     - mdspan@stable +stdheaders
   packages:
     c:
@@ -21,6 +21,14 @@ spack:
     fortran:
       prefer:
       - llvm
-  view: true
+  view:
+    default:
+      root: .spack-env/view
+      # Building llvm from source (the `compiler` group) pulls in a second copy
+      # of the build toolchain (gcc-built cmake/ninja/curl/...) alongside the
+      # clang-built `apps` copies. Those build-only duplicates collide in a flat
+      # view, so link only run/link deps; the roots (clang++, cmake, ninja, ...)
+      # stay on PATH while the redundant build-only tree is dropped.
+      link: run
   concretizer:
     unify: true
