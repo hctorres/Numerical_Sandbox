@@ -69,6 +69,14 @@ class StructuredGrid : public Grid<SpatialDimension> {
   double SpacingJ(std::size_t j) const requires (SpatialDimension >= 2) { return Spacing<1>(j); }
   double SpacingK(std::size_t k) const requires (SpatialDimension >= 3) { return Spacing<2>(k); }
 
+  // Whether spacing along Axis is constant. Lets a numerical scheme (e.g. a
+  // finite-difference stencil) take a cheap constant-spacing fast path and
+  // know whether nominal order of accuracy is guaranteed. Dispatches through a
+  // protected runtime-axis virtual so uniform leaves can short-circuit.
+  template <std::size_t Axis>
+    requires (Axis < SpatialDimension)
+  bool IsUniform() const { return IsUniformAlong(Axis); }
+
   // Row-major decode of a flat index into a per-axis multi-index. Last axis
   // varies fastest. Coordinate-agnostic — identical for Cartesian, spherical,
   // and cylindrical structured grids.
@@ -87,6 +95,24 @@ class StructuredGrid : public Grid<SpatialDimension> {
   // cell index (between points i and i+1) so non-uniform leaves can use it;
   // uniform leaves ignore it.
   virtual double SpacingAlong(std::size_t axis, std::size_t i) const = 0;
+
+  // Default sniffs the spacings; uniform leaves override to a cheap `true`.
+  // Exact != is safe here — the current strict flags don't include
+  // -Wfloat-equal, and a uniform grid returns the identical step each call.
+  virtual bool IsUniformAlong(std::size_t axis) const {
+    const std::size_t n = num_points_per_axis_[axis];
+    if (n < 3) {  // 0 or 1 spacing: trivially uniform.
+      return true;
+    }
+    const double h0 = SpacingAlong(axis, 0);
+    bool uniform = true;
+    for (std::size_t i = 1; i + 1 < n; ++i) {
+      if (SpacingAlong(axis, i) != h0) {
+        uniform = false;
+      }
+    }
+    return uniform;
+  }
 
  private:
   std::array<std::size_t, SpatialDimension> num_points_per_axis_;

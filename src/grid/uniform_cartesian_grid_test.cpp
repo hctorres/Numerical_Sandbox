@@ -78,6 +78,10 @@ TEST_F(UniformCartesianGrid1DTest, Dx) {
     }
 }
 
+TEST_F(UniformCartesianGrid1DTest, IsUniform) {
+    EXPECT_TRUE(grid.IsUniform<0>());
+}
+
 TEST_F(UniformCartesianGrid1DTest, Point) {
     for (auto i : grid.Indices()) {
         const GridPoint<1> expected_point = ExpectedPoint(i);
@@ -225,6 +229,11 @@ TEST_F(UniformCartesianGrid2DTest, DxDy) {
             EXPECT_THROW(grid.Dy(j), std::out_of_range);
         }
     }
+}
+
+TEST_F(UniformCartesianGrid2DTest, IsUniform) {
+    EXPECT_TRUE(grid.IsUniform<0>());
+    EXPECT_TRUE(grid.IsUniform<1>());
 }
 
 TEST_F(UniformCartesianGrid2DTest, Point) {

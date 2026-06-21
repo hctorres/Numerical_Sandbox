@@ -104,6 +104,9 @@ class UniformCartesianGrid : public CartesianGrid<SpatialDimension> {
     return uniform_axes_[axis].StepSize();
   }
 
+  // Uniform by construction — short-circuit the base's spacing sniff.
+  bool IsUniformAlong(std::size_t /*axis*/) const override { return true; }
+
  private:
   static std::array<std::size_t, SpatialDimension> ExtractNumPoints(
       const std::array<UniformAxis, SpatialDimension>& axes) {
