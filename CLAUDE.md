@@ -22,14 +22,15 @@ bash $NSB_ROOT/spack/create_spack_environment.sh
 ```
 This scirpt does suport flags to set the environemnt name change which yaml file is use to create the environement but default arguments are fine for local develpment. 
 
-The repo ships two Spack env yamls under `spack/`:
+The repo ships three Spack env yamls under `spack/`:
 
 | File                       | Used by                                                 |
 |----------------------------|---------------------------------------------------------|
 | `spack.yaml`               | local environment (canonical name `numerical_sandbox`)  |
 | `spack_container.yaml`     | the spack CI container build (`Dockerfile.ubuntu-llvm`) |
+| `spack_postprocess.yaml`   | local postprocessing / visualization env (`numerical_sandbox_postprocess`): Python + h5py + matplotlib, decoupled from the build/CI envs |
 
-Compilers: both env yamls prefer `llvm` (Clang) via Spack's `packages.c/cxx/fortran: prefer: llvm`. Activating an LLVM-based env does **not** auto-export `CXX`/`CC` (unlike GCC), so `build_and_run.sh` checks `CXX` is set; the local wrapper relies on the env's view/PATH putting `clang++` first, while the container Dockerfile bakes `CC=/usr/bin/clang-21` and `CXX=/usr/bin/clang++-21` directly.
+Compilers: both build env yamls (`spack.yaml`, `spack_container.yaml`) prefer `llvm` (Clang) via Spack's `packages.c/cxx/fortran: prefer: llvm`. Activating an LLVM-based env does **not** auto-export `CXX`/`CC` (unlike GCC), so `build_and_run.sh` checks `CXX` is set; the local wrapper relies on the env's view/PATH putting `clang++` first, while the container Dockerfile bakes `CC=/usr/bin/clang-21` and `CXX=/usr/bin/clang++-21` directly.
 
 The Spack environment also supplies the hard build dependencies resolved at the top level: `GTest`, `HDF5` (C component), and `mdspan`. The `mdspan` package is the Kokkos reference impl (`mdspan@stable +stdheaders`); it ships the headers under `<experimental/mdspan>` but the public names live in `std::` (so the codebase writes `std::mdspan`, `std::dextents`, etc. and includes `<experimental/mdspan>`).
 
@@ -242,4 +243,4 @@ Per project preference, do not surface code-review findings about disabled subdi
 
 `0_structured_mesh.cc` and `1_heat_equation.cpp` exist in the directory but are commented out in `CMakeLists.txt` and still reference deleted `Mesh`/`Case` targets — stale references, not working examples.
 
-`postprocess/animate_field.py` (untracked) consumes the layout written by `0_grid_with_field`; the other `postprocess/*.py` scripts are older / for stale workflows.
+`postprocess/animate_field.py` consumes the layout written by `0_grid_with_field` (reads `grid/x` and the `time_step/<n>` groups and animates the 1D field over time; `--save out.gif` writes a GIF headlessly with `MPLBACKEND=Agg`). It runs in the dedicated `numerical_sandbox_postprocess` Spack env — created once via `bash spack/create_spack_environment.sh --env_name numerical_sandbox_postprocess --yaml_file spack/spack_postprocess.yaml`, then `spack env activate numerical_sandbox_postprocess`. That env pins `freetype@2.13.3` (matplotlib's `ft2font` can't render text against freetype 2.14.x). The other `postprocess/*.py` scripts are older / for stale workflows.

@@ -88,11 +88,11 @@ int main() {
   auto WriteTimeStep2HDF5 = [&time_steps_group](const nsb::Field<1, double>& field,
                                           const std::size_t time_step,
                                           const double t) {
-    auto step = nsb::CreateHDF5Group(time_steps_group, std::to_string(time_step));
-    nsb::WriteHDF5(field, step);
-    nsb::WriteHDF5Attribute(step, "time_step", time_step);
-    nsb::WriteHDF5Attribute(step, "time", t);
-    nsb::CloseHDF5Group(step);
+    auto this_time_step_group = nsb::CreateHDF5Group(time_steps_group, std::to_string(time_step));
+    nsb::WriteHDF5(field, this_time_step_group);
+    nsb::WriteHDF5Attribute(this_time_step_group, "time_step", time_step);
+    nsb::WriteHDF5Attribute(this_time_step_group, "time", t);
+    nsb::CloseHDF5Group(this_time_step_group);
   };
 
   // Write the initial condition to the HDF5 file.

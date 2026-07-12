@@ -1,0 +1,24 @@
+spack:
+  # Postprocessing / visualization environment for the example outputs (e.g.
+  # postprocess/animate_field.py reading 0_grid_with_field's output.h5).
+  # Deliberately separate from spack.yaml (the C++ build env) and
+  # spack_container.yaml (CI) so the heavy Python/plotting stack never lands in
+  # the compiler or CI toolchains. Create it with the standard helper:
+  #   bash spack/create_spack_environment.sh \
+  #     --env_name numerical_sandbox_postprocess \
+  #     --yaml_file spack/spack_postprocess.yaml
+  specs:
+  - python +tkinter      # +tkinter enables matplotlib's interactive TkAgg backend
+  - py-numpy
+  - py-h5py              # reads the HDF5 output; pulls its own hdf5
+  - py-matplotlib
+  - py-pillow            # lets FuncAnimation.save() write .gif (PillowWriter)
+  packages:
+    # matplotlib 3.11's ft2font can't render text against freetype 2.14.x
+    # (glyph draw dies with "FT_Render_Glyph ... raster overflow"); pin the
+    # last 2.13 release, which it renders fine against.
+    freetype:
+      require: '@2.13.3'
+  view: true
+  concretizer:
+    unify: true
