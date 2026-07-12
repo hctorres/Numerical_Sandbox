@@ -27,7 +27,8 @@ class Field {
   const std::string& Name() const noexcept { return name_; }
 
   constexpr std::size_t Size() const noexcept { return data_.size(); }
-  constexpr std::size_t Extent(std::size_t axis) const noexcept { return extents_[axis]; }
+  constexpr std::size_t Extent(std::size_t axis_index) const noexcept { return extents_[axis_index]; }
+  constexpr std::array<std::size_t, SpatialDimension> Extents() const noexcept { return extents_; }
 
   // Spanned view of the flat buffer. Span has no resize op, so handing one
   // out cannot break the invariant data_.size() == Product(extents_).
@@ -129,9 +130,9 @@ class Field {
     }
   }
 
-  static std::size_t Product(const std::array<std::size_t, SpatialDimension>& a) {
+  static std::size_t Product(const std::array<std::size_t, SpatialDimension>& extents_along_each_axis) {
     std::size_t total = 1;
-    for (std::size_t e : a) {
+    for (std::size_t e : extents_along_each_axis) {
       total *= e;
     }
     return total;
@@ -140,7 +141,7 @@ class Field {
   std::string name_;
   std::vector<T> data_;
   std::function<std::array<double, SpatialDimension>(std::array<std::size_t, SpatialDimension>)> location_;
-  std::array<std::size_t, SpatialDimension> extents_;
+  std::array<std::size_t, SpatialDimension> extents_; // number of points along each axis. Called "extent" to match the mdspan terminology.
 };
 
 }  // namespace numerical_sandbox

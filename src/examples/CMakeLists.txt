@@ -8,6 +8,8 @@ target_link_libraries(0_grid_with_field PRIVATE
                       field
                       field_io
                       hdf5_helpers
+                      differential_operators
+                      finite_difference
                       )
 
 #add_executable(

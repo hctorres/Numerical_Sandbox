@@ -1,9 +1,6 @@
-import uniform_cartesian_grid;
-import field;
-import field_io;
-import grid_io;
-import hdf5_helpers;
-
+// Standard headers are included before the module imports: with Clang + the
+// libstdc++ global module fragment, textual #includes of glibc-backed headers
+// (via <chrono>/<cstdio>) after an import trip an asm-label redeclaration bug.
 #include <array>
 #include <chrono>
 #include <cmath>
@@ -15,46 +12,13 @@ import hdf5_helpers;
 #include <string>
 #include <vector>
 
-// 1D only: the derivative-construction expression `{field.Size()}` is a
-// 1-element std::array, and the finite-difference body assumes a scalar
-// coordinate per index. Generalizing to N-D would need a per-axis stencil.
-template <std::size_t SpatialDimension, typename T>
-  requires (SpatialDimension == 1)
-numerical_sandbox::Field<SpatialDimension, T> d_dx(
-    const numerical_sandbox::Field<SpatialDimension, T>& field) {
-  numerical_sandbox::Field<SpatialDimension, T> derivative(
-      "d" + field.Name() + "_dx", {field.Size()});
-  derivative.SetLocationFunction(
-      [&field](std::array<std::size_t, SpatialDimension> idx) {
-        return field.Location(idx);
-      });
-
-  // Helper that pulls out the scalar x-coordinate from the array-typed
-  // Location signature.
-  const auto x = [&field](std::size_t i) {
-    return field.Location({i})[0];
-  };
-
-  auto finite_difference = [&field, &x](std::size_t i) {
-    if (i == 0) {
-      // Forward difference at the left boundary.
-      return (field(1) - field(0)) / (x(1) - x(0));
-    } else if (i == field.Size() - 1) {
-      // Backward difference at the right boundary.
-      const std::size_t n = field.Size();
-      return (field(n - 1) - field(n - 2)) / (x(n - 1) - x(n - 2));
-    } else {
-      // Central difference in the interior.
-      return (field(i + 1) - field(i - 1)) / (x(i + 1) - x(i - 1));
-    }
-  };
-
-  for (std::size_t i : field.Indices()) {
-    derivative(i) = finite_difference(i);
-  }
-
-  return derivative;
-}
+import uniform_cartesian_grid;
+import field;
+import field_io;
+import grid_io;
+import hdf5_helpers;
+import differential_operators;
+import finite_difference;
 
 int main() {
   namespace nsb = numerical_sandbox;
@@ -90,8 +54,16 @@ int main() {
     field(i) = std::sin(x);
   }
 
+  /////////////////////////////////////////////////////////////////////////////
+  // Compute the derivative using finite differences
+  /////////////////////////////////////////////////////////////////////////////
+  // 2nd-order central finite differences, sourced from the grid's geometry.
+  // Boundaries are one-sided but still 2nd order (a strict upgrade over the
+  // first-order edges the old hand-rolled d_dx used).
+  nsb::FiniteDifference fd{2};
+
   auto start = std::chrono::high_resolution_clock::now();
-  auto df_dx = d_dx(field);
+  auto df_dx = nsb::Partial<0>(field, *grid, fd);
   auto end = std::chrono::high_resolution_clock::now();
 
   std::chrono::duration<double> elapsed = end - start;
@@ -105,28 +77,32 @@ int main() {
 
   auto file_id = nsb::CreateHDF5File("output.h5");
 
-  auto grid_grp = nsb::CreateHDF5Group(file_id, "grid");
-  nsb::WriteHDF5(*grid, grid_grp);
-  nsb::CloseHDF5Group(grid_grp);
+  {
+    auto grid_group = nsb::CreateHDF5Group(file_id, "grid");
+    nsb::WriteHDF5(*grid, grid_group);
+    nsb::CloseHDF5Group(grid_group);
+  }
 
-  auto time_steps = nsb::CreateHDF5Group(file_id, "time_step");
+  auto time_steps_group = nsb::CreateHDF5Group(file_id, "time_step");
 
-  auto WriteTimeStep2HDF5 = [&time_steps](const nsb::Field<1, double>& field,
+  auto WriteTimeStep2HDF5 = [&time_steps_group](const nsb::Field<1, double>& field,
                                           const std::size_t time_step,
                                           const double t) {
-    auto step = nsb::CreateHDF5Group(time_steps, std::to_string(time_step));
+    auto step = nsb::CreateHDF5Group(time_steps_group, std::to_string(time_step));
     nsb::WriteHDF5(field, step);
     nsb::WriteHDF5Attribute(step, "time_step", time_step);
     nsb::WriteHDF5Attribute(step, "time", t);
     nsb::CloseHDF5Group(step);
   };
+
+  // Write the initial condition to the HDF5 file.
   WriteTimeStep2HDF5(field, time_step, t);
 
   while (t < t_final) {
     t += dt;
     ++time_step;
 
-    auto df_dx = d_dx(field);
+    auto df_dx = nsb::Partial<0>(field, *grid, fd);
     // Simple forward Euler for an advection equation.
     for (std::size_t i : field.Indices()) {
       field(i) += -c * df_dx(i) * dt;
@@ -137,7 +113,7 @@ int main() {
     }
   }
 
-  nsb::CloseHDF5Group(time_steps);
+  nsb::CloseHDF5Group(time_steps_group);
   nsb::CloseHDF5File(file_id);
 
   /////////////////////////////////////////////////////////////////////////////

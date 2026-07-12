@@ -59,6 +59,10 @@ TEST_F(Field1DTest, Size) {
   EXPECT_EQ(field.Extent(0), num_elements[0]);
 }
 
+TEST_F(Field1DTest, Extents) {
+  EXPECT_EQ(field.Extents(), num_elements);
+}
+
 TEST_F(Field1DTest, Indices) {
   // Flat Indices() yields std::size_t — 1D iteration sites stay verbatim.
   std::vector<std::size_t> expected_indices(num_elements[0]);
@@ -135,6 +139,10 @@ TEST_F(Field2DTest, Size) {
   EXPECT_EQ(field.Size(), num_elements[0] * num_elements[1]);
   EXPECT_EQ(field.Extent(0), num_elements[0]);
   EXPECT_EQ(field.Extent(1), num_elements[1]);
+}
+
+TEST_F(Field2DTest, Extents) {
+  EXPECT_EQ(field.Extents(), num_elements);
 }
 
 TEST_F(Field2DTest, FlatIndices) {
