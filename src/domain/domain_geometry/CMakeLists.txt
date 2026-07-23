@@ -1,5 +1,0 @@
-add_library(domain_geometry INTERFACE)
-target_include_directories(domain_geometry INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(domain_geometry INTERFACE geometry)
-
-add_gtest(cartesian_geometry_test.cpp domain_geometry)

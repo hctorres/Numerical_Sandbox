@@ -60,4 +60,26 @@ private:
     double step_size_;
 };
 
+// n_points evenly spaced points covering the *half-open* interval [min, max):
+// step h = (max - min) / n_points, first point at min, last point at max - h.
+// Contrast the UniformAxis constructor, which spans the closed [min, max].
+//
+// This is the axis a periodic direction wants: its two ends are identified, so
+// min and max name the same physical location and spanning the closed interval
+// would store that seam point twice — two degrees of freedom for one point.
+// Build such an axis by hand and nothing downstream can catch the mistake: the
+// period is not recoverable from (min, max, n_steps), so the wrap gap from the
+// last point back to the first would silently be wrong and every stencil
+// crossing the seam would quietly produce garbage. This factory is the one
+// place that arithmetic is written.
+export constexpr UniformAxis MakePeriodicAxis(double min, double max,
+                                              std::size_t n_points) {
+    if (n_points < 2) {
+        throw std::invalid_argument(
+            "MakePeriodicAxis: need at least 2 points.");
+    }
+    const double step = (max - min) / static_cast<double>(n_points);
+    return UniformAxis(min, max - step, n_points - 1);
+}
+
 }  // namespace numerical_sandbox

@@ -135,6 +135,12 @@ else
     echo "Error: 0_grid_with_field binary not found or not executable in $build_dir/src/examples." >&2
     exit 1
 fi
+if [[ -x "./1_periodic_advection" ]]; then
+    ./1_periodic_advection
+else
+    echo "Error: 1_periodic_advection binary not found or not executable in $build_dir/src/examples." >&2
+    exit 1
+fi
 
 ###############################################################################
 # Build the Doxygen Documentation

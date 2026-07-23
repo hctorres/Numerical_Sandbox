@@ -1,13 +1,28 @@
 add_executable(
   0_grid_with_field
   0_grid_with_field.cpp
-) 
+)
 target_link_libraries(0_grid_with_field PRIVATE
                       grid
                       grid_io
                       field
                       field_io
                       hdf5_helpers
+                      differential_operators
+                      finite_difference
+                      )
+
+add_executable(
+  1_periodic_advection
+  1_periodic_advection.cpp
+)
+# The Case now owns the HDF5 layout, so the example no longer links the io
+# modules directly.
+target_link_libraries(1_periodic_advection PRIVATE
+                      structured_domain
+                      simulation_case
+                      grid
+                      field
                       differential_operators
                       finite_difference
                       )

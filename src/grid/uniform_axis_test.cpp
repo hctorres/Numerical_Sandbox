@@ -2,7 +2,9 @@ import uniform_axis;
 
 #include <gtest/gtest.h>
 
+#include <cstddef>
 #include <ranges>
+#include <stdexcept>
 #include <vector>
 
 using namespace numerical_sandbox;
@@ -78,5 +80,49 @@ TEST(UniformAxis, Constexpr) {
   static_assert(!axis.ValidIndex(11));
   static_assert(axis.Coordinate(0) == 0.0);
   static_assert(axis.Coordinate(10) == 1.0);
+  SUCCEED();
+}
+
+// --- MakePeriodicAxis: n points over the half-open [min, max) ---------------
+
+// The requested point count is exactly what is stored, and the axis stops one
+// step short of max: the endpoint is excluded, not duplicated.
+TEST(MakePeriodicAxis, ExcludesTheEndpoint) {
+  const std::size_t n_points = 8;
+  const double h = 1.0 / static_cast<double>(n_points);
+  const UniformAxis axis = MakePeriodicAxis(0.0, 1.0, n_points);
+
+  EXPECT_EQ(n_points, axis.NumPoints());
+  EXPECT_DOUBLE_EQ(h, axis.StepSize());
+  EXPECT_DOUBLE_EQ(0.0, axis.Min());
+  EXPECT_DOUBLE_EQ(1.0 - h, axis.Max());
+  EXPECT_DOUBLE_EQ(1.0 - h, axis.Coordinate(n_points - 1));
+}
+
+// h = L / n_points, which is the same step a closed axis of n_points *steps*
+// spans the same interval with. That identity is what lets the Domain layer
+// spec a discretization in cells without branching on topology.
+TEST(MakePeriodicAxis, StepIsIntervalOverPointCount) {
+  const std::size_t n_points = 10;
+  EXPECT_DOUBLE_EQ(0.5, MakePeriodicAxis(2.0, 7.0, n_points).StepSize());
+  EXPECT_DOUBLE_EQ(UniformAxis(2.0, 7.0, n_points).StepSize(),
+                   MakePeriodicAxis(2.0, 7.0, n_points).StepSize());
+}
+
+TEST(MakePeriodicAxis, RejectsFewerThanTwoPoints) {
+  EXPECT_THROW(MakePeriodicAxis(0.0, 1.0, 1), std::invalid_argument);
+  EXPECT_THROW(MakePeriodicAxis(0.0, 1.0, 0), std::invalid_argument);
+}
+
+// An inverted interval still fails, via UniformAxis's own validation.
+TEST(MakePeriodicAxis, RejectsInvertedInterval) {
+  EXPECT_THROW(MakePeriodicAxis(1.0, 0.0, 8), std::invalid_argument);
+}
+
+TEST(MakePeriodicAxis, Constexpr) {
+  constexpr UniformAxis axis = MakePeriodicAxis(0.0, 1.0, 4);
+  static_assert(axis.NumPoints() == 4);
+  static_assert(axis.StepSize() == 0.25);
+  static_assert(axis.Coordinate(3) == 0.75);
   SUCCEED();
 }

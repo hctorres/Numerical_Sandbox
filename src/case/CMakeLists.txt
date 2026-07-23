@@ -1,34 +1,13 @@
-add_library(Case 
-            case.h
-            case.cc
-            )
-target_include_directories(Case PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_include_directories(Case PUBLIC "${PROJECT_SOURCE_DIR}/field")
-
-find_package(HDF5 REQUIRED COMPONENTS C)
-
-set_strict_target_flags(Case)
-
-target_include_directories(Case PRIVATE HDF5::HDF5)
-target_link_libraries(Case 
-                      PRIVATE HDF5::HDF5
-                      PRIVATE Mesh)
-
-###########################
-
-add_executable(
-  case_test
-  case_test.cc
-  case.h
-  case.cc
+add_library(simulation_case)
+target_sources(simulation_case
+    PUBLIC
+    FILE_SET CXX_MODULES FILES simulation_case.cppm
 )
-
-target_link_libraries(
-  case_test
-  GTest::gtest_main
-  Mesh
+# The Case owns its HDF5 output handles (hid_t members), so it includes
+# <hdf5.h> directly; hdf5_helpers carries HDF5::HDF5 through publicly.
+target_link_libraries(simulation_case
+    PUBLIC structured_domain field grid field_io grid_io hdf5_helpers
 )
+set_strict_target_flags(simulation_case)
 
-target_include_directories(case_test PUBLIC "${PROJECT_SOURCE_DIR}/field")
-
-gtest_discover_tests(case_test)
+add_gtest(simulation_case_test.cpp simulation_case)
