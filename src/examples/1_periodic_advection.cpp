@@ -30,7 +30,7 @@ int main() {
   // StructuredDomain:
   const double x_min = 0.0;
   const double x_max = 2.0 * std::numbers::pi;
-  const std::size_t n_cells = 100;
+  const std::size_t n_points = 100;
 
   // Time stepping: forward Euler on du/dt = -c du/dx.
   const double t_final = 1.0;
@@ -49,22 +49,22 @@ int main() {
   const nsb::StructuredDomain<1> domain(x_min, x_max,
                                         nsb::AxisTopology::Periodic);
 
-  // Discretize explicitly: a uniform Cartesian grid, n_cells cells -> n_cells
-  // points (periodic drops the duplicate seam point). Swapping this line is how
-  // you'd choose a different discretization.
-  auto grid = domain.DiscretizeUniform({n_cells});
+  // Discretize explicitly: a uniform Cartesian grid with n_points
+  // (periodic drops the duplicate seam point). Swapping this line is how
+  // you'd choose a different discretization later. e.g nonuniform grid or mesh with cells etc.
+  auto grid = domain.DiscretizeUniform({n_points});
 
   // The Case takes its own copy of the grid — it is a small value type, so no
   // std::move is needed (and `grid` stays usable afterward).
-  nsb::Case<1> sim(grid);
+  nsb::Case<1> simulation(grid);
 
   // Extents and the location function are stamped from the grid; the Case owns
   // the field, so nothing has to be kept alive by hand.
-  auto& u = sim.CreateField("u");
+  auto& u = simulation.CreateField("u");
 
   // Nothing to bind on a fully periodic domain — Validate() confirms that
   // rather than leaving it assumed.
-  sim.Validate();
+  simulation.Validate();
 
   for (const std::size_t i : u.Indices()) {
     u(i) = std::sin(u.Location({i})[0]);
@@ -78,17 +78,17 @@ int main() {
   // Time stepping + HDF5 output (grid/x plus time_step/<n>/, the layout
   // postprocess/animate_field.py consumes)
   /////////////////////////////////////////////////////////////////////////////
-  sim.OpenOutput("periodic_advection.h5");
+  simulation.OpenOutput("periodic_advection.h5");
 
   double t = 0.0;
   std::size_t time_step = 0;
-  sim.WriteTimeStep(time_step, t);
+  simulation.WriteTimeStep(time_step, t);
 
   while (t < t_final) {
     t += dt;
     ++time_step;
 
-    const auto du_dx = nsb::Partial<0>(u, sim.Grid(), fd);
+    const auto du_dx = nsb::Partial<0>(u, simulation.Grid(), fd);
     // Forward Euler update.
     for (const std::size_t i : u.Indices()) {
       u(i) += -c * du_dx(i) * dt;
@@ -96,14 +96,14 @@ int main() {
 
     // A no-op here (no physical faces), but this is the slot every bounded case
     // needs, and the one a future parallel slice fills with halo exchange.
-    sim.ApplyBoundaryConditions();
+    simulation.ApplyBoundaryConditions();
 
     if (time_step % write_interval == 0) {
-      sim.WriteTimeStep(time_step, t);
+      simulation.WriteTimeStep(time_step, t);
     }
   }
 
-  sim.CloseOutput();
+  simulation.CloseOutput();
 
   /////////////////////////////////////////////////////////////////////////////
   // Error against the exact solution, which just translates: sin(x - c t).
