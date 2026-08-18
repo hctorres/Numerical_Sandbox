@@ -14,5 +14,5 @@ target_sources(finite_difference
 target_link_libraries(finite_difference PUBLIC field grid)
 set_strict_target_flags(finite_difference)
 
-add_gtest(finite_difference_test.cpp finite_difference differential_operators)
+add_gtest(finite_difference_test.cpp finite_difference differential_operators verification)
 add_gtest(differential_operators_test.cpp differential_operators finite_difference)
