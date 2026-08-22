@@ -7,7 +7,7 @@ image_tag="ghcr.io/hctorres/numerical-sandbox:ubuntu-apt"
 
 docker buildx build \
 	--progress=plain \
-	--file "$NSB_ROOT/Dockerfile.ubuntu-apt" \
+	--file "$NSB_ROOT/Dockerfile.ubuntu_apt" \
 	--tag "$image_tag" \
 	"$NSB_ROOT"
 

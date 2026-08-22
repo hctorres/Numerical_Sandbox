@@ -22,7 +22,7 @@ jobs:
       - uses: docker/build-push-action@v7
         with:
           context: ./spack
-          file: ./spack/Dockerfile.ubuntu-llvm
+          file: ./spack/Dockerfile.ubuntu_llvm
           push: true
           tags: ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm
           build-args: |

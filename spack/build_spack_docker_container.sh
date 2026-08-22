@@ -42,7 +42,7 @@ spack_environment_name="numerical_sandbox"
 
 docker buildx build \
 	--progress=plain \
-	--file "$NSB_ROOT/spack/Dockerfile.ubuntu-llvm" \
+	--file "$NSB_ROOT/spack/Dockerfile.ubuntu_llvm" \
 	--tag "$image_tag" \
 	--build-arg SPACK_ENVIRONMENT_CONFIG_FILE="$environment_config_file" \
 	--build-arg SPACK_ENVIRONMENT_NAME="$spack_environment_name" \

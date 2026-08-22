@@ -27,7 +27,7 @@ The repo ships three Spack env yamls under `spack/`:
 | File                       | Used by                                                 |
 |----------------------------|---------------------------------------------------------|
 | `spack.yaml`               | local environment (canonical name `numerical_sandbox`)  |
-| `spack_container.yaml`     | the spack CI container build (`Dockerfile.ubuntu-llvm`) |
+| `spack_container.yaml`     | the spack CI container build (`Dockerfile.ubuntu_llvm`) |
 | `spack_postprocess.yaml`   | local postprocessing / visualization env (`numerical_sandbox_postprocess`): Python + h5py + matplotlib, decoupled from the build/CI envs |
 
 Compilers: both build env yamls (`spack.yaml`, `spack_container.yaml`) prefer `llvm` (Clang) via Spack's `packages.c/cxx/fortran: prefer: llvm`. Activating an LLVM-based env does **not** auto-export `CXX`/`CC` (unlike GCC), so `build_and_run.sh` checks `CXX` is set; the local wrapper relies on the env's view/PATH putting `clang++` first, while the container Dockerfile bakes `CC=/usr/bin/clang-21` and `CXX=/usr/bin/clang++-21` directly.
@@ -91,22 +91,22 @@ NSB_ROOT=$(pwd) bash local_build_and_run.sh                  # spack env on the 
 NSB_ROOT=$(pwd) bash container_build_and_run.sh              # the path CI runs
 ```
 
-`local_build_and_run.sh` validates that the host spack env is consistent; `container_build_and_run.sh` validates the path `ci-spack.yml` exercises. Skipping the container check is the historical failure mode — letting CI be the first to notice a problem wastes a round-trip. The two paths share `build_and_run.sh`, so a green local run is necessary but not sufficient.
+`local_build_and_run.sh` validates that the host spack env is consistent; `container_build_and_run.sh` validates the path `ci_spack.yml` exercises. Skipping the container check is the historical failure mode — letting CI be the first to notice a problem wastes a round-trip. The two paths share `build_and_run.sh`, so a green local run is necessary but not sufficient.
 
 ## Container Images
 
 Two images exist in `ghcr.io/hctorres/numerical-sandbox`; only the spack one is exercised by CI.
 
-- **`:ubuntu_spack_llvm`** — built from `spack/Dockerfile.ubuntu-llvm` with `spack_container.yaml` (includes mdspan). Ubuntu 26.04 base, apt-installed `gcc-15`, `clang-21`, and Spack from `develop`; `spack compiler find` registers them and `packages:all:target:[x86_64]` is added at site scope so the cache is portable across CI runners. The activation script (`/activate.sh`) sources `spack` and the env so cmake/ninja/gtest/hdf5/mdspan land on PATH and `CC`/`CXX` are set. Rebuild + push locally:
+- **`:ubuntu_spack_llvm`** — built from `spack/Dockerfile.ubuntu_llvm` with `spack_container.yaml` (includes mdspan). Ubuntu 26.04 base, apt-installed `gcc-15`, `clang-21`, and Spack from `develop`; `spack compiler find` registers them and `packages:all:target:[x86_64]` is added at site scope so the cache is portable across CI runners. The activation script (`/activate.sh`) sources `spack` and the env so cmake/ninja/gtest/hdf5/mdspan land on PATH and `CC`/`CXX` are set. Rebuild + push locally:
   ```bash
   bash $NSB_ROOT/spack/build_spack_docker_container.sh           # build + push
   bash $NSB_ROOT/spack/build_spack_docker_container.sh --no_push  # build only (used to verify before publishing)
   ```
-  A `Build Spack Container` GitHub workflow (`.github/workflows/build-spack-container.yml`) mirrors this script but is **manual-trigger only** — container rebuilds are normally run locally.
+  A `Build Spack Container` GitHub workflow (`.github/workflows/build_spack_container.yml`) mirrors this script but is **manual-trigger only** — container rebuilds are normally run locally.
 
-- **`spack/container_with_compiler_spec/`** holds a variant Dockerfile (`Dockerfile.ubuntu-spack-compiler-environment`) and `build_spack_container_with_compiler_spec.sh` that uses apt-installed `clang-21` as a Spack external (`spack external find llvm`) instead of letting Spack build LLVM from source. Lives outside the main container path.
+- **`spack/container_with_compiler_spec/`** holds a variant Dockerfile (`Dockerfile.ubuntu_spack_compiler_environment`) and `build_spack_container_with_compiler_spec.sh` that uses apt-installed `clang-21` as a Spack external (`spack external find llvm`) instead of letting Spack build LLVM from source. Lives outside the main container path.
 
-CI: `.github/workflows/ci-spack.yml` is the only workflow on push / PR to `main`; it pulls the spack image and runs `build_and_run.sh`.
+CI: `.github/workflows/ci_spack.yml` is the only workflow on push / PR to `main`; it pulls the spack image and runs `build_and_run.sh`.
 
 ## C++ Style
 

@@ -222,7 +222,7 @@ ctest --test-dir ~/nsb_build -R finite_difference --output-on-failure
 
 Done when: both builds are green, the new tests pass (convergence confirms order
 2 and 4), and `0_grid_with_field` runs and writes `output.h5`. The local path is
-confirmed green; the container path is exercised by CI (`ci-spack.yml`).
+confirmed green; the container path is exercised by CI (`ci_spack.yml`).
 
 ## Deferred (seams left open, intentionally not built now)
 
