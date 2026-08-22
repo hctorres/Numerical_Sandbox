@@ -106,7 +106,7 @@ Two images exist in `ghcr.io/hctorres/numerical-sandbox`; only the spack one is 
 
 - **`spack/container_with_compiler_spec/`** holds a variant Dockerfile (`Dockerfile.ubuntu_spack_compiler_environment`) and `build_spack_container_with_compiler_spec.sh` that uses apt-installed `clang-21` as a Spack external (`spack external find llvm`) instead of letting Spack build LLVM from source. Lives outside the main container path.
 
-CI: `.github/workflows/ci_spack.yml` is the only workflow on push / PR to `main`; it pulls the spack image and runs `build_and_run.sh`.
+CI: `.github/workflows/ci_spack.yml` is the only automatically-triggered workflow. Its `push:` trigger is **unfiltered, so it runs on every push to every branch**, plus pull requests targeting `main` and manual dispatch; it pulls the spack image and runs `build_and_run.sh`. A feature branch is therefore container-verified as soon as it is pushed — no PR needed.
 
 ## C++ Style
 
