@@ -3,6 +3,7 @@ module;
 #include <cstddef>
 #include <experimental/mdspan>
 #include <stdexcept>
+#include <string_view>
 #include <utility>
 
 export module structured_grid;
@@ -17,6 +18,17 @@ namespace numerical_sandbox {
 // (no duplicate endpoint), and the spacing at index n - 1 is the wrap cell
 // (last point back around to the first).
 export enum class AxisTopology { Bounded, Periodic };
+
+// The canonical spelling of a topology, for anything that has to name one
+// (HDF5 attributes, diagnostics). It lives next to the enum so every writer
+// spells it the same way.
+export constexpr std::string_view AxisTopologyName(AxisTopology topology) {
+  std::string_view name = "bounded";
+  if (topology == AxisTopology::Periodic) {
+    name = "periodic";
+  }
+  return name;
+}
 
 // Coordinate-agnostic structured topology. Stores per-axis point counts;
 // implements the flat NumPoints() and ValidIndex(flat) virtuals from
@@ -120,12 +132,21 @@ class StructuredGrid : public Grid<SpatialDimension> {
     return IsUniformAlong(Axis);
   }
 
-  // Whether Axis is periodic. Plain stored data — unlike IsUniform this is
-  // not leaf-dependent behavior, so there is no virtual dispatch.
+  // The topology of Axis as stored. Plain stored data — unlike IsUniform
+  // this is not leaf-dependent behavior, so there is no virtual dispatch.
+  // IsPeriodic below is the predicate form; this is the form a writer needs,
+  // which has to name the topology rather than test it.
+  template <std::size_t Axis>
+    requires(Axis < SpatialDimension)
+  AxisTopology Topology() const {
+    return topology_[Axis];
+  }
+
+  // Whether Axis is periodic.
   template <std::size_t Axis>
     requires(Axis < SpatialDimension)
   bool IsPeriodic() const {
-    return topology_[Axis] == AxisTopology::Periodic;
+    return Topology<Axis>() == AxisTopology::Periodic;
   }
 
   // Row-major decode of a flat index into a per-axis multi-index. Last axis

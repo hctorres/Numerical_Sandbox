@@ -50,6 +50,23 @@ export void CloseHDF5Group(hid_t group_id) {
     }
 }
 
+// Reopen an existing dataset. WriteHDF5Dataset closes the dataset it creates,
+// so metadata belonging to the dataset itself rather than to its parent group
+// is attached through this pair.
+export hid_t OpenHDF5Dataset(hid_t parent_id, const std::string& name) {
+    hid_t dataset_id = H5Dopen2(parent_id, name.c_str(), H5P_DEFAULT);
+    if (dataset_id < 0) {
+        throw std::runtime_error("OpenHDF5Dataset: could not open dataset: " + name);
+    }
+    return dataset_id;
+}
+
+export void CloseHDF5Dataset(hid_t dataset_id) {
+    if (H5Dclose(dataset_id) < 0) {
+        throw std::runtime_error("CloseHDF5Dataset: could not close dataset");
+    }
+}
+
 // N-dimensional dataset writer. `data` is assumed flat row-major (C order) so
 // that the product of `extents` equals data.size() and the last axis varies
 // fastest. HDF5 datasets are row-major, so this matches the on-disk layout.
@@ -116,6 +133,53 @@ void WriteHDF5Attribute(hid_t location_id, const std::string& name, T value) {
     if (H5Sclose(space_id) < 0) {
         throw std::runtime_error("WriteHDF5Attribute: could not close dataspace for attribute: " + name);
     }
+}
+
+// String-valued attribute, as a fixed-length null-terminated type sized to the
+// value. Writing a name rather than an enum code is the whole point: h5dump
+// prints it verbatim and h5py reads it back as bytes, so the file explains
+// itself without a copy of this header.
+export void WriteHDF5Attribute(hid_t location_id, const std::string& name,
+                               const std::string& value) {
+    hid_t type_id = H5Tcopy(H5T_C_S1);
+    if (type_id < 0) {
+        throw std::runtime_error("WriteHDF5Attribute: could not create string type for attribute: " + name);
+    }
+    // + 1 because H5T_STR_NULLTERM stores the terminator inside the field.
+    if (H5Tset_size(type_id, value.size() + 1) < 0) {
+        throw std::runtime_error("WriteHDF5Attribute: could not size string type for attribute: " + name);
+    }
+    if (H5Tset_strpad(type_id, H5T_STR_NULLTERM) < 0) {
+        throw std::runtime_error("WriteHDF5Attribute: could not set string padding for attribute: " + name);
+    }
+    hid_t space_id = H5Screate(H5S_SCALAR);
+    if (space_id < 0) {
+        throw std::runtime_error("WriteHDF5Attribute: could not create dataspace for attribute: " + name);
+    }
+    hid_t attr_id = H5Acreate2(location_id, name.c_str(), type_id, space_id,
+                               H5P_DEFAULT, H5P_DEFAULT);
+    if (attr_id < 0) {
+        throw std::runtime_error("WriteHDF5Attribute: could not create attribute: " + name);
+    }
+    if (H5Awrite(attr_id, type_id, value.c_str()) < 0) {
+        throw std::runtime_error("WriteHDF5Attribute: could not write attribute: " + name);
+    }
+    if (H5Aclose(attr_id) < 0) {
+        throw std::runtime_error("WriteHDF5Attribute: could not close attribute: " + name);
+    }
+    if (H5Sclose(space_id) < 0) {
+        throw std::runtime_error("WriteHDF5Attribute: could not close dataspace for attribute: " + name);
+    }
+    if (H5Tclose(type_id) < 0) {
+        throw std::runtime_error("WriteHDF5Attribute: could not close string type for attribute: " + name);
+    }
+}
+
+// A string literal deduces T = const char* on the scalar template above and
+// trips its static_assert, so it needs its own exact match to forward from.
+export void WriteHDF5Attribute(hid_t location_id, const std::string& name,
+                               const char* value) {
+    WriteHDF5Attribute(location_id, name, std::string(value));
 }
 
 }  // namespace numerical_sandbox

@@ -1,6 +1,7 @@
 import grid_io;
 import uniform_cartesian_grid;
 import uniform_axis;
+import structured_grid;
 import hdf5_helpers;
 
 #include <hdf5.h>
@@ -8,6 +9,8 @@ import hdf5_helpers;
 
 #include <array>
 #include <cmath>
+#include <cstring>
+#include <string>
 #include <filesystem>
 #include <vector>
 
@@ -221,5 +224,82 @@ TEST_F(GridIOTest, Write2DGridToGroup) {
   EXPECT_GT(H5Lexists(file_id, "grid", H5P_DEFAULT), 0);
   EXPECT_GT(H5Lexists(file_id, "grid/x", H5P_DEFAULT), 0);
   EXPECT_GT(H5Lexists(file_id, "grid/y", H5P_DEFAULT), 0);
+  H5Fclose(file_id);
+}
+
+// Topology is written onto each axis dataset because a reader cannot infer it:
+// a periodic axis drops its duplicate seam point, leaving coordinates that
+// look exactly like a bounded axis one point short.
+namespace {
+std::string ReadTopology(hid_t parent_id, const char* axis) {
+  hid_t dataset_id = H5Dopen2(parent_id, axis, H5P_DEFAULT);
+  EXPECT_GE(dataset_id, 0);
+  hid_t attr_id = H5Aopen(dataset_id, "topology", H5P_DEFAULT);
+  EXPECT_GE(attr_id, 0);
+  hid_t type_id = H5Aget_type(attr_id);
+  std::string value(H5Tget_size(type_id), '\0');
+  EXPECT_GE(H5Aread(attr_id, type_id, value.data()), 0);
+  H5Tclose(type_id);
+  H5Aclose(attr_id);
+  H5Dclose(dataset_id);
+  value.resize(std::strlen(value.c_str()));
+  return value;
+}
+}  // namespace
+
+TEST_F(GridIOTest, BoundedAxisWritesBoundedTopology) {
+  UniformCartesianGrid<1> grid(0.0, 1.0, 10);
+  WriteHDF5(grid, test_file);
+
+  hid_t file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  EXPECT_EQ(ReadTopology(file_id, "x"), "bounded");
+  H5Fclose(file_id);
+}
+
+TEST_F(GridIOTest, PeriodicAxisWritesPeriodicTopology) {
+  UniformCartesianGrid<1> grid(
+      std::array<UniformAxis, 1>{UniformAxis(0.0, 1.0, 10)},
+      std::array<AxisTopology, 1>{AxisTopology::Periodic});
+  WriteHDF5(grid, test_file);
+
+  hid_t file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  EXPECT_EQ(ReadTopology(file_id, "x"), "periodic");
+  H5Fclose(file_id);
+}
+
+TEST_F(GridIOTest, TopologyIsPerAxis) {
+  UniformCartesianGrid<3> grid(
+      std::array<UniformAxis, 3>{UniformAxis(0.0, 1.0, 3),
+                                 UniformAxis(0.0, 2.0, 4),
+                                 UniformAxis(0.0, 3.0, 5)},
+      std::array<AxisTopology, 3>{AxisTopology::Periodic, AxisTopology::Bounded,
+                                  AxisTopology::Periodic});
+  WriteHDF5(grid, test_file);
+
+  hid_t file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  EXPECT_EQ(ReadTopology(file_id, "x"), "periodic");
+  EXPECT_EQ(ReadTopology(file_id, "y"), "bounded");
+  EXPECT_EQ(ReadTopology(file_id, "z"), "periodic");
+  H5Fclose(file_id);
+}
+
+TEST_F(GridIOTest, TopologyTravelsIntoAGroup) {
+  UniformCartesianGrid<2> grid(
+      std::array<UniformAxis, 2>{UniformAxis(0.0, 1.0, 3),
+                                 UniformAxis(0.0, 1.0, 4)},
+      std::array<AxisTopology, 2>{AxisTopology::Periodic,
+                                  AxisTopology::Bounded});
+
+  hid_t file_id = CreateHDF5File(test_file);
+  hid_t group_id = CreateHDF5Group(file_id, "grid");
+  WriteHDF5(grid, group_id);
+  CloseHDF5Group(group_id);
+  CloseHDF5File(file_id);
+
+  file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  group_id = H5Gopen2(file_id, "grid", H5P_DEFAULT);
+  EXPECT_EQ(ReadTopology(group_id, "x"), "periodic");
+  EXPECT_EQ(ReadTopology(group_id, "y"), "bounded");
+  H5Gclose(group_id);
   H5Fclose(file_id);
 }

@@ -4,12 +4,14 @@ module;
 #include <cstddef>
 #include <filesystem>
 #include <span>
+#include <string>
 #include <utility>
 #include <vector>
 
 export module grid_io;
 
 import uniform_cartesian_grid;
+import structured_grid;
 import hdf5_helpers;
 
 namespace numerical_sandbox {
@@ -39,6 +41,17 @@ void WriteAxisDataset(const UniformCartesianGrid<SpatialDimension>& grid, hid_t 
     }
     WriteHDF5Dataset<double>(parent_id, kAxisNames[Axis],
                              std::span<const double>(coords));
+
+    // Topology travels with the axis, because a reader cannot recover it from
+    // the coordinates: a periodic axis drops the duplicate seam point, so it
+    // is indistinguishable from a bounded axis one point short. It goes on the
+    // axis dataset rather than on the parent group so that each axis carries
+    // its own -- mixed topologies (periodic x, bounded y) are the normal case.
+    const hid_t dataset_id = OpenHDF5Dataset(parent_id, kAxisNames[Axis]);
+    WriteHDF5Attribute(
+        dataset_id, "topology",
+        std::string(AxisTopologyName(grid.template Topology<Axis>())));
+    CloseHDF5Dataset(dataset_id);
 }
 
 export template <std::size_t SpatialDimension>

@@ -4,6 +4,7 @@ import hdf5_helpers;
 #include <gtest/gtest.h>
 
 #include <array>
+#include <cstring>
 #include <filesystem>
 #include <span>
 #include <stdexcept>
@@ -180,4 +181,90 @@ TEST_F(HDF5HelpersTest, WriteIntAttribute) {
   EXPECT_EQ(value, 42);
   H5Aclose(attr_id);
   H5Fclose(file_id);
+}
+
+// Reads a fixed-length string attribute back, trimming at the terminator the
+// type stores inside the field.
+namespace {
+std::string ReadStringAttribute(hid_t location_id, const char* name) {
+  hid_t attr_id = H5Aopen(location_id, name, H5P_DEFAULT);
+  EXPECT_GE(attr_id, 0);
+  hid_t type_id = H5Aget_type(attr_id);
+  std::string value(H5Tget_size(type_id), '\0');
+  EXPECT_GE(H5Aread(attr_id, type_id, value.data()), 0);
+  H5Tclose(type_id);
+  H5Aclose(attr_id);
+  value.resize(std::strlen(value.c_str()));
+  return value;
+}
+}  // namespace
+
+TEST_F(HDF5HelpersTest, WriteStringAttributeRoundTrips) {
+  hid_t file_id = CreateHDF5File(test_file);
+  hid_t group_id = CreateHDF5Group(file_id, "grid");
+  WriteHDF5Attribute(group_id, "coordinate_family", std::string("cartesian"));
+  CloseHDF5Group(group_id);
+  CloseHDF5File(file_id);
+
+  file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  group_id = H5Gopen2(file_id, "grid", H5P_DEFAULT);
+  EXPECT_EQ(ReadStringAttribute(group_id, "coordinate_family"), "cartesian");
+  H5Gclose(group_id);
+  H5Fclose(file_id);
+}
+
+// A string literal must reach the string overload rather than deducing
+// const char* on the scalar template, which would not compile.
+TEST_F(HDF5HelpersTest, WriteStringLiteralAttribute) {
+  hid_t file_id = CreateHDF5File(test_file);
+  WriteHDF5Attribute(file_id, "written_by", "numerical_sandbox");
+  CloseHDF5File(file_id);
+
+  file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  EXPECT_EQ(ReadStringAttribute(file_id, "written_by"), "numerical_sandbox");
+  H5Fclose(file_id);
+}
+
+TEST_F(HDF5HelpersTest, WriteEmptyStringAttribute) {
+  hid_t file_id = CreateHDF5File(test_file);
+  WriteHDF5Attribute(file_id, "empty", std::string(""));
+  CloseHDF5File(file_id);
+
+  file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  EXPECT_EQ(ReadStringAttribute(file_id, "empty"), "");
+  H5Fclose(file_id);
+}
+
+TEST_F(HDF5HelpersTest, OpenDatasetAndAttachAttribute) {
+  const std::vector<double> data{1.0, 2.0, 3.0};
+
+  hid_t file_id = CreateHDF5File(test_file);
+  WriteHDF5Dataset<double>(file_id, "x", std::span<const double>(data));
+  hid_t dataset_id = OpenHDF5Dataset(file_id, "x");
+  WriteHDF5Attribute(dataset_id, "topology", std::string("periodic"));
+  CloseHDF5Dataset(dataset_id);
+  CloseHDF5File(file_id);
+
+  file_id = H5Fopen(test_file.c_str(), H5F_ACC_RDONLY, H5P_DEFAULT);
+  dataset_id = H5Dopen2(file_id, "x", H5P_DEFAULT);
+  EXPECT_EQ(ReadStringAttribute(dataset_id, "topology"), "periodic");
+  H5Dclose(dataset_id);
+  H5Fclose(file_id);
+}
+
+TEST_F(HDF5HelpersTest, OpenMissingDatasetThrows) {
+  hid_t file_id = CreateHDF5File(test_file);
+
+  // HDF5 prints its own error stack to stderr on a failed open. The throw is
+  // what is under test, so silence the library for this one call rather than
+  // letting a passing test look like a failing one.
+  H5E_auto2_t previous_handler = nullptr;
+  void* previous_client_data = nullptr;
+  H5Eget_auto2(H5E_DEFAULT, &previous_handler, &previous_client_data);
+  H5Eset_auto2(H5E_DEFAULT, nullptr, nullptr);
+
+  EXPECT_THROW(OpenHDF5Dataset(file_id, "not_there"), std::runtime_error);
+
+  H5Eset_auto2(H5E_DEFAULT, previous_handler, previous_client_data);
+  CloseHDF5File(file_id);
 }
