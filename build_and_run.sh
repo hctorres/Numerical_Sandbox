@@ -123,24 +123,18 @@ ctest --test-dir "$build_dir" --output-on-failure
 
 # Run the examples. 
 cd "$build_dir/src/examples"
-#if [[ -x "./0_structued_mesh" ]]; then
-#    ./0_structued_mesh
-#else
-#    echo "Error: 0_structued_mesh binary not found or not executable in $build_dir/src/examples." >&2
-#    exit 1
-#fi
-if [[ -x "./0_grid_with_field" ]]; then
-    ./0_grid_with_field
-else
-    echo "Error: 0_grid_with_field binary not found or not executable in $build_dir/src/examples." >&2
-    exit 1
-fi
-if [[ -x "./1_periodic_advection" ]]; then
-    ./1_periodic_advection
-else
-    echo "Error: 1_periodic_advection binary not found or not executable in $build_dir/src/examples." >&2
-    exit 1
-fi
+examples=("0_grid_with_field" "1_periodic_advection")
+for example in "${examples[@]}"; do
+    if [[ -x "./$example" ]]; then
+        echo -e "\n----------------------------------------"
+        echo "Running example: $example "
+        "./$example"
+        echo "----------------------------------------"
+    else
+        echo "Error: $example binary not found or not executable in $build_dir/src/examples." >&2
+        exit 1
+    fi
+done
 
 ###############################################################################
 # Build the Doxygen Documentation
