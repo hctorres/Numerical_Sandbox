@@ -30,15 +30,19 @@ int main() {
   // StructuredDomain:
   const double x_min = 0.0;
   const double x_max = 2.0 * std::numbers::pi;
+
+  // Uniform Grid:
   const std::size_t n_points = 100;
 
+  // advection speed
+  const double c = 1.0;  
+
   // Time stepping: forward Euler on du/dt = -c du/dx.
-  const double t_final = 1.0;
-  const double dt = 0.01;
-  const double c = 1.0;  // advection speed
+  const double t_final = (x_max - x_min) / c;  // one full period
+  const double dt = t_final / 1000;  // small enough for stability and accuracy
 
   // IO
-  const std::size_t write_interval = 10;
+  const std::size_t write_interval = 50;
 
   /////////////////////////////////////////////////////////////////////////////
   // Domain -> discretization -> case -> field. Each step is explicit: the
