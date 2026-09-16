@@ -3,32 +3,15 @@ module;
 #include <cstddef>
 #include <experimental/mdspan>
 #include <stdexcept>
-#include <string_view>
 #include <utility>
 
 export module structured_grid;
 
+export import axis_topology;
+
 import grid;
 
 namespace numerical_sandbox {
-
-// Per-axis topology of a structured grid. Bounded is the zero/default state so
-// a value-initialized array ({}) means "all axes bounded". A Periodic axis has
-// its two ends identified rather than bounded: the grid stores n unique points
-// (no duplicate endpoint), and the spacing at index n - 1 is the wrap cell
-// (last point back around to the first).
-export enum class AxisTopology { Bounded, Periodic };
-
-// The canonical spelling of a topology, for anything that has to name one
-// (HDF5 attributes, diagnostics). It lives next to the enum so every writer
-// spells it the same way.
-export constexpr std::string_view AxisTopologyName(AxisTopology topology) {
-  std::string_view name = "bounded";
-  if (topology == AxisTopology::Periodic) {
-    name = "periodic";
-  }
-  return name;
-}
 
 // Coordinate-agnostic structured topology. Stores per-axis point counts;
 // implements the flat NumPoints() and ValidIndex(flat) virtuals from

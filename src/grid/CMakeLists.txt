@@ -1,7 +1,7 @@
 add_library(grid)
 target_sources(grid
     PUBLIC
-    FILE_SET CXX_MODULES FILES grid_point.cppm uniform_axis.cppm grid.cppm structured_grid.cppm cartesian_grid.cppm uniform_cartesian_grid.cppm
+    FILE_SET CXX_MODULES FILES grid_point.cppm uniform_axis.cppm grid.cppm axis_topology.cppm structured_grid.cppm cartesian_grid.cppm uniform_cartesian_grid.cppm
 )
 # structured_grid delegates its multi-index -> flat encode to
 # std::layout_right::mapping so grid indices and Field buffer offsets share one

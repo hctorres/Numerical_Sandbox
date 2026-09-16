@@ -9,7 +9,6 @@ import hdf5_helpers;
 
 #include <array>
 #include <cmath>
-#include <cstring>
 #include <string>
 #include <filesystem>
 #include <vector>
@@ -185,9 +184,9 @@ TEST_F(GridIOTest, Write3DGridDataRoundTrips) {
   EXPECT_GT(H5Lexists(file_id, "y", H5P_DEFAULT), 0);
   EXPECT_GT(H5Lexists(file_id, "z", H5P_DEFAULT), 0);
 
-  const auto read_axis = [&](const char* name, std::size_t expected_len) {
+  const auto read_axis = [&](const std::string& name, std::size_t expected_len) {
     std::vector<double> out(expected_len);
-    hid_t dset_id = H5Dopen2(file_id, name, H5P_DEFAULT);
+    hid_t dset_id = H5Dopen2(file_id, name.c_str(), H5P_DEFAULT);
     hid_t space_id = H5Dget_space(dset_id);
     hsize_t dims[1] = {0};
     H5Sget_simple_extent_dims(space_id, dims, nullptr);
@@ -231,8 +230,8 @@ TEST_F(GridIOTest, Write2DGridToGroup) {
 // a periodic axis drops its duplicate seam point, leaving coordinates that
 // look exactly like a bounded axis one point short.
 namespace {
-std::string ReadTopology(hid_t parent_id, const char* axis) {
-  hid_t dataset_id = H5Dopen2(parent_id, axis, H5P_DEFAULT);
+std::string ReadTopology(hid_t parent_id, const std::string& axis) {
+  hid_t dataset_id = H5Dopen2(parent_id, axis.c_str(), H5P_DEFAULT);
   EXPECT_GE(dataset_id, 0);
   hid_t attr_id = H5Aopen(dataset_id, "topology", H5P_DEFAULT);
   EXPECT_GE(attr_id, 0);
@@ -242,7 +241,7 @@ std::string ReadTopology(hid_t parent_id, const char* axis) {
   H5Tclose(type_id);
   H5Aclose(attr_id);
   H5Dclose(dataset_id);
-  value.resize(std::strlen(value.c_str()));
+  value.resize(value.find('\0'));
   return value;
 }
 }  // namespace

@@ -48,9 +48,8 @@ void WriteAxisDataset(const UniformCartesianGrid<SpatialDimension>& grid, hid_t 
     // axis dataset rather than on the parent group so that each axis carries
     // its own -- mixed topologies (periodic x, bounded y) are the normal case.
     const hid_t dataset_id = OpenHDF5Dataset(parent_id, kAxisNames[Axis]);
-    WriteHDF5Attribute(
-        dataset_id, "topology",
-        std::string(AxisTopologyName(grid.template Topology<Axis>())));
+    WriteHDF5Attribute(dataset_id, "topology",
+                       AxisTopologyName(grid.template Topology<Axis>()));
     CloseHDF5Dataset(dataset_id);
 }
 

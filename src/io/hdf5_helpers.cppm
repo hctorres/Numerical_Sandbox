@@ -6,6 +6,7 @@ module;
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <type_traits>
 
 export module hdf5_helpers;
@@ -112,7 +113,11 @@ void WriteHDF5Dataset(hid_t parent_id, const std::string& name, std::span<const 
                         std::span<const hsize_t>(extents, 1));
 }
 
+// Constrained to arithmetic types so string-ish arguments fall through to the
+// string_view overload below instead of binding here and tripping the
+// static_assert in NativeHDF5Type.
 export template <typename T>
+    requires std::is_arithmetic_v<T>
 void WriteHDF5Attribute(hid_t location_id, const std::string& name, T value) {
     hid_t space_id = H5Screate(H5S_SCALAR);
     if (space_id < 0) {
@@ -140,7 +145,10 @@ void WriteHDF5Attribute(hid_t location_id, const std::string& name, T value) {
 // prints it verbatim and h5py reads it back as bytes, so the file explains
 // itself without a copy of this header.
 export void WriteHDF5Attribute(hid_t location_id, const std::string& name,
-                               const std::string& value) {
+                               std::string_view value) {
+    // H5Awrite reads value.size() + 1 bytes out of the buffer, so it needs a
+    // terminator a string_view cannot promise. One owning copy provides it.
+    const std::string terminated(value);
     hid_t type_id = H5Tcopy(H5T_C_S1);
     if (type_id < 0) {
         throw std::runtime_error("WriteHDF5Attribute: could not create string type for attribute: " + name);
@@ -161,7 +169,7 @@ export void WriteHDF5Attribute(hid_t location_id, const std::string& name,
     if (attr_id < 0) {
         throw std::runtime_error("WriteHDF5Attribute: could not create attribute: " + name);
     }
-    if (H5Awrite(attr_id, type_id, value.c_str()) < 0) {
+    if (H5Awrite(attr_id, type_id, terminated.c_str()) < 0) {
         throw std::runtime_error("WriteHDF5Attribute: could not write attribute: " + name);
     }
     if (H5Aclose(attr_id) < 0) {
@@ -173,13 +181,6 @@ export void WriteHDF5Attribute(hid_t location_id, const std::string& name,
     if (H5Tclose(type_id) < 0) {
         throw std::runtime_error("WriteHDF5Attribute: could not close string type for attribute: " + name);
     }
-}
-
-// A string literal deduces T = const char* on the scalar template above and
-// trips its static_assert, so it needs its own exact match to forward from.
-export void WriteHDF5Attribute(hid_t location_id, const std::string& name,
-                               const char* value) {
-    WriteHDF5Attribute(location_id, name, std::string(value));
 }
 
 }  // namespace numerical_sandbox
