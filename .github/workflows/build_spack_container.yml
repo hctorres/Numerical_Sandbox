@@ -1,6 +1,6 @@
 name: Build Spack Container
 
-# Mirrors spack/build_spack_docker_container.sh. Manual trigger only —
+# Mirrors spack/apt_compiler/build_container.sh. Manual trigger only —
 # container rebuilds are normally run locally via the build script.
 on:
   workflow_dispatch:
@@ -21,10 +21,10 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v7
         with:
-          context: ./spack
-          file: ./spack/Dockerfile.ubuntu_llvm
+          context: ./spack/apt_compiler
+          file: ./spack/apt_compiler/Dockerfile
           push: true
           tags: ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm
           build-args: |
-            SPACK_ENVIRONMENT_CONFIG_FILE=spack_container.yaml
+            SPACK_ENVIRONMENT_CONFIG_FILE=spack.yaml
             SPACK_ENVIRONMENT_NAME=numerical_sandbox

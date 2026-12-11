@@ -4,7 +4,7 @@
 # Container wrapper for build_and_run.sh
 #
 # This script runs build_and_run.sh inside the spack-based development
-# container (built by spack/build_spack_docker_container.sh). The container's
+# container (built by spack/apt_compiler/build_container.sh). The container's
 # Dockerfile sets CC/CXX to clang-21, so build_and_run.sh's CXX check is
 # satisfied without extra setup.
 #

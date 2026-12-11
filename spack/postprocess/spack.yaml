@@ -1,12 +1,12 @@
 spack:
   # Postprocessing / visualization environment for the example outputs (e.g.
   # postprocess/animate_field.py reading 0_grid_with_field's output.h5).
-  # Deliberately separate from spack.yaml (the C++ build env) and
-  # spack_container.yaml (CI) so the heavy Python/plotting stack never lands in
-  # the compiler or CI toolchains. Create it with the standard helper:
+  # Deliberately separate from the C++ build envs (spack/spack_compiler/ and
+  # spack/apt_compiler/, the CI image) so the heavy Python/plotting stack never
+  # lands in the compiler or CI toolchains. Create it with the standard helper:
   #   bash spack/create_spack_environment.sh \
   #     --env_name numerical_sandbox_postprocess \
-  #     --yaml_file spack/spack_postprocess.yaml
+  #     --yaml_file spack/postprocess/spack.yaml
   specs:
   - python +tkinter      # +tkinter enables matplotlib's interactive TkAgg backend
   - py-numpy

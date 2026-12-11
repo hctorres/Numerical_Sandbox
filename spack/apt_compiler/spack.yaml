@@ -1,0 +1,14 @@
+spack:
+  # The CI image's env, built by build_container.sh from the Dockerfile in this
+  # directory. The compilers come from apt: the Dockerfile installs gcc-15 and
+  # clang-21 and registers them as Spack externals. This file sets no compiler
+  # preference.
+  specs:
+  - cmake
+  - ninja
+  - googletest
+  - hdf5
+  - mdspan@stable +stdheaders
+  view: true
+  concretizer:
+    unify: true

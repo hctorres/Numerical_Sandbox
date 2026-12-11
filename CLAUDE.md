@@ -22,20 +22,22 @@ bash $NSB_ROOT/spack/create_spack_environment.sh
 ```
 This scirpt does suport flags to set the environemnt name change which yaml file is use to create the environement but default arguments are fine for local develpment. 
 
-The repo ships three Spack env yamls under `spack/`:
+The Spack env yamls live under `spack/`, one directory per source of the compiler, plus the postprocessing env:
 
-| File                       | Used by                                                 |
-|----------------------------|---------------------------------------------------------|
-| `spack.yaml`               | local environment (canonical name `numerical_sandbox`)  |
-| `spack_container.yaml`     | the spack CI container build (`Dockerfile.ubuntu_llvm`) |
-| `spack_postprocess.yaml`   | local postprocessing / visualization env (`numerical_sandbox_postprocess`): Python + h5py + matplotlib, decoupled from the build/CI envs |
+| File                               | Used by |
+|------------------------------------|---------|
+| `spack/spack_compiler/spack.yaml`  | local environment (canonical name `numerical_sandbox`); the compiler is built by Spack itself, via spec groups |
+| `spack/apt_compiler/spack.yaml`    | the CI container image; the compiler comes from apt. The image's `Dockerfile` and `build_container.sh` sit next to it |
+| `spack/postprocess/spack.yaml`     | local postprocessing / visualization env (`numerical_sandbox_postprocess`): Python + h5py + matplotlib, decoupled from the build/CI envs |
 
-Compilers: `spack.yaml` uses spec groups (Spack ≥ 1.2). The `compiler` group holds the compiler on a line anchored `&compiler` (currently `llvm@22 ~lldb ~libomptarget`). The `apps` group `needs: [compiler]`, and its `override:` sets `packages: c/cxx: prefer: [*compiler]`, so every package Spack builds for `apps`, transitive dependencies included, is compiled with that compiler. Swapping the one anchored line (e.g. to `gcc@15`) moves the whole stack to the new compiler. Three constraints, each explained in the file's comments, are easy to undo by accident:
+`spack/create_spack_environment.sh` creates a local env from any of them; its default `--yaml_file` is `spack/spack_compiler/spack.yaml`.
+
+Compilers: `spack/spack_compiler/spack.yaml` uses spec groups (Spack ≥ 1.2). The `compiler` group holds the compiler on a line anchored `&compiler` (currently `llvm@22 ~lldb ~libomptarget`). The `apps` group `needs: [compiler]`, and its `override:` sets `packages: c/cxx: prefer: [*compiler]`, so every package Spack builds for `apps`, transitive dependencies included, is compiled with that compiler. Swapping the one anchored line (e.g. to `gcc@15`) moves the whole stack to the new compiler. Three constraints, each explained in the file's comments, are easy to undo by accident:
 - The preference must live in the group override. At top level it also applies to the `compiler` group, and LLVM gets built twice.
 - It must be `prefer`, not `require`. `require` fails to concretize on a machine with no LLVM installed yet.
 - The compiler spec must match a single installed compiler. If two match, `apps` may reuse packages built by the other.
 
-`spack_container.yaml` does not use groups and sets no compiler preference; its Dockerfile registers the apt `gcc-15`/`clang-21` with `spack compiler find`. Activating the local env exports `CC`/`CXX` from the group compiler's own run environment (LLVM's from the view, or an external gcc's), which is what `build_and_run.sh` checks for. The container env has no compiler group, so its Dockerfile bakes `CC=/usr/bin/clang-21` and `CXX=/usr/bin/clang++-21` directly.
+`spack/apt_compiler/spack.yaml` does not use groups and sets no compiler preference; its Dockerfile registers the apt `gcc-15`/`clang-21` with `spack compiler find`. Activating the local env exports `CC`/`CXX` from the group compiler's own run environment (LLVM's from the view, or an external gcc's), which is what `build_and_run.sh` checks for. The container env has no compiler group, so its Dockerfile bakes `CC=/usr/bin/clang-21` and `CXX=/usr/bin/clang++-21` directly.
 
 The Spack environment also supplies the hard build dependencies resolved at the top level: `GTest`, `HDF5` (C component), and `mdspan`. The `mdspan` package is the Kokkos reference impl (`mdspan@stable +stdheaders`); it ships the headers under `<experimental/mdspan>` but the public names live in `std::` (so the codebase writes `std::mdspan`, `std::dextents`, etc. and includes `<experimental/mdspan>`).
 
@@ -54,6 +56,8 @@ Flags (not env vars): `--env_name <name>` (default `numerical_sandbox`) selects 
 
 Use `--build_dir` to isolate build trees per env: CMake caches the absolute path of the activated env's view (compiler, `CMAKE_PREFIX_PATH`), so reusing `~/nsb_build` across envs fails at configure time when the previous env's view no longer exists. Either pass a per-env `--build_dir`, or pass `--debug` (which `--fresh`-es the cache).
 
+Recreating an env under the same name hits a quieter form of this. CMake also caches tools it found next to the compiler's real install prefix (`clang-scan-deps`, `llvm-ar`, `llvm-ranlib`), and the view path never changes, so CMake never looks for them again. A build tree keeps using the old compiler's tools until that compiler is uninstalled; then the build fails with `clang-scan-deps: not found` (exit 127). One `--debug` run refreshes the cache.
+
 `build_and_run.sh` itself does not activate Spack — it requires `CXX` already on PATH. The local wrapper handles that; the container wrappers do too. Call `build_and_run.sh` directly only when the env is already configured (e.g., inside the CI container). It takes the same `--build_dir <path>` flag, runs `cmake` (Ninja generator), `cmake --build`, `ctest --output-on-failure`, then executes the one wired example (`0_grid_with_field`). Build dir defaults to `~/nsb_build`.
 
 Doxygen docs are gated by `DOXYGEN=1` read directly by `build_and_run.sh` — `DOXYGEN=1 bash local_build_and_run.sh` works because the var is inherited.
@@ -66,7 +70,7 @@ NSB_ROOT=/path/to/repo bash container_build_and_run.sh
 # Override engine (default docker): bash container_build_and_run.sh --engine podman
 ```
 
-This runs `build_and_run.sh` inside `ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm` with the repo mounted read-only at `/workspace/Numerical-Sandbox`. The build dir lives in container tmpfs and is discarded on exit. `--engine <cmd>` accepts any OCI engine with a docker-compatible CLI (checked with `podman`); the image-build scripts (`spack/build_spack_docker_container.sh` and friends) still call `docker` directly.
+This runs `build_and_run.sh` inside `ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm` with the repo mounted read-only at `/workspace/Numerical-Sandbox`. The build dir lives in container tmpfs and is discarded on exit. `--engine <cmd>` accepts any OCI engine with a docker-compatible CLI (checked with `podman`); the image-build script `spack/apt_compiler/build_container.sh` takes the same flag.
 
 **Manual CMake workflow** (env already configured):
 
@@ -90,7 +94,7 @@ bash autoformat.sh
 
 ### Verification protocol
 
-Any change touching the build scripts (`*build_and_run.sh`), the top-level `CMakeLists.txt`, the spack env yamls (`spack/*.yaml`), or the container Dockerfiles must be verified through **both** paths before it is considered done:
+Any change touching the build scripts (`*build_and_run.sh`), the top-level `CMakeLists.txt`, the spack env yamls (`spack/*/spack.yaml`), or the container image (`spack/apt_compiler/`) must be verified through **both** paths before it is considered done:
 
 ```bash
 NSB_ROOT=$(pwd) bash local_build_and_run.sh                  # spack env on the host
@@ -101,16 +105,14 @@ NSB_ROOT=$(pwd) bash container_build_and_run.sh              # the path CI runs
 
 ## Container Images
 
-Two images exist in `ghcr.io/hctorres/numerical-sandbox`; only the spack one is exercised by CI.
+One image is built from this repo, in `ghcr.io/hctorres/numerical-sandbox`, and it is what CI runs. (The `:ubuntu-apt` tag there is left over from an apt-only stopgap image whose source was removed; nothing uses it.)
 
-- **`:ubuntu_spack_llvm`** — built from `spack/Dockerfile.ubuntu_llvm` with `spack_container.yaml` (includes mdspan). Ubuntu 26.04 base, apt-installed `gcc-15`, `clang-21`, and Spack from `develop`; `spack compiler find` registers them and `packages:all:target:[x86_64]` is added at site scope so the cache is portable across CI runners. The activation script (`/activate.sh`) sources `spack` and the env so cmake/ninja/gtest/hdf5/mdspan land on PATH and `CC`/`CXX` are set. Rebuild + push locally:
+- **`:ubuntu_spack_llvm`** — built from `spack/apt_compiler/Dockerfile` with `spack/apt_compiler/spack.yaml` (includes mdspan). Ubuntu 26.04 base, apt-installed `gcc-15`, `clang-21`, and Spack from `develop`; `spack compiler find` registers them and `packages:all:target:[x86_64]` is added at site scope so the cache is portable across CI runners. The activation script (`/activate.sh`) sources `spack` and the env so cmake/ninja/gtest/hdf5/mdspan land on PATH and `CC`/`CXX` are set. Rebuild + push locally:
   ```bash
-  bash $NSB_ROOT/spack/build_spack_docker_container.sh           # build + push
-  bash $NSB_ROOT/spack/build_spack_docker_container.sh --no_push  # build only (used to verify before publishing)
+  bash $NSB_ROOT/spack/apt_compiler/build_container.sh           # build + push
+  bash $NSB_ROOT/spack/apt_compiler/build_container.sh --no_push  # build only (used to verify before publishing)
   ```
-  A `Build Spack Container` GitHub workflow (`.github/workflows/build_spack_container.yml`) mirrors this script but is **manual-trigger only** — container rebuilds are normally run locally.
-
-- **`spack/container_with_compiler_spec/`** holds a variant Dockerfile (`Dockerfile.ubuntu_spack_compiler_environment`) and `build_spack_container_with_compiler_spec.sh` that uses apt-installed `clang-21` as a Spack external (`spack external find llvm`) instead of letting Spack build LLVM from source. Lives outside the main container path.
+  Both forms take `--engine <cmd>` (default `docker`; e.g. `--engine podman`). A `Build Spack Container` GitHub workflow (`.github/workflows/build_spack_container.yml`) mirrors this script but is **manual-trigger only** — container rebuilds are normally run locally.
 
 CI: `.github/workflows/ci_spack.yml` is the only automatically-triggered workflow. Its `push:` trigger is **unfiltered, so it runs on every push to every branch**, plus pull requests targeting `main` and manual dispatch; it pulls the spack image and runs `build_and_run.sh`. A feature branch is therefore container-verified as soon as it is pushed — no PR needed.
 
@@ -249,4 +251,4 @@ Per project preference, do not surface code-review findings about disabled subdi
 
 `0_structured_mesh.cc` and `1_heat_equation.cpp` exist in the directory but are commented out in `CMakeLists.txt` and still reference deleted `Mesh`/`Case` targets — stale references, not working examples.
 
-`postprocess/animate_field.py` consumes the layout written by `0_grid_with_field` (reads `grid/x` and the `time_step/<n>` groups and animates the 1D field over time; `--save out.gif` writes a GIF headlessly with `MPLBACKEND=Agg`). It runs in the dedicated `numerical_sandbox_postprocess` Spack env — created once via `bash spack/create_spack_environment.sh --env_name numerical_sandbox_postprocess --yaml_file spack/spack_postprocess.yaml`, then `spack env activate numerical_sandbox_postprocess`. That env pins `freetype@2.13.3` (matplotlib's `ft2font` can't render text against freetype 2.14.x). The other `postprocess/*.py` scripts are older / for stale workflows.
+`postprocess/animate_field.py` consumes the layout written by `0_grid_with_field` (reads `grid/x` and the `time_step/<n>` groups and animates the 1D field over time; `--save out.gif` writes a GIF headlessly with `MPLBACKEND=Agg`). It runs in the dedicated `numerical_sandbox_postprocess` Spack env — created once via `bash spack/create_spack_environment.sh --env_name numerical_sandbox_postprocess --yaml_file spack/postprocess/spack.yaml`, then `spack env activate numerical_sandbox_postprocess`. That env pins `freetype@2.13.3` (matplotlib's `ft2font` can't render text against freetype 2.14.x). The other `postprocess/*.py` scripts are older / for stale workflows.

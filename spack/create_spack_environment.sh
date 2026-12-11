@@ -6,7 +6,7 @@
 #
 # Defaults:
 #   --env_name   numerical_sandbox
-#   --yaml_file  $NSB_ROOT/spack/spack.yaml
+#   --yaml_file  $NSB_ROOT/spack/spack_compiler/spack.yaml
 #
 # Flags:
 #   --debug      Verbose tracing; remove the env first to start fresh; print
@@ -49,7 +49,7 @@ fi
 ###############################################################################
 
 spack_environment_name="numerical_sandbox"
-spack_environment_config_file="$NSB_ROOT/spack/spack.yaml"
+spack_environment_config_file="$NSB_ROOT/spack/spack_compiler/spack.yaml"
 debug=0
 
 while [[ $# -gt 0 ]]; do

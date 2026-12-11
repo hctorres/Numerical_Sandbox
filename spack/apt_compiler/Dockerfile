@@ -24,7 +24,7 @@ RUN . ${SPACK_ROOT}/share/spack/setup-env.sh \
     && spack compiler find \
     && spack config --scope=site add "packages:all:target:[x86_64]"
 
-ARG SPACK_ENVIRONMENT_CONFIG_FILE=spack_container.yaml
+ARG SPACK_ENVIRONMENT_CONFIG_FILE=spack.yaml
 COPY ${SPACK_ENVIRONMENT_CONFIG_FILE} /${SPACK_ENVIRONMENT_CONFIG_FILE}
 
 ARG SPACK_ENVIRONMENT_NAME=numerical_sandbox
@@ -36,8 +36,8 @@ RUN . ${SPACK_ROOT}/share/spack/setup-env.sh \
     && spack install --fail-fast
 
 # Activation script sources spack and activates the env (puts cmake, ninja,
-# gtest, hdf5 on PATH via the env's view, and sets CC/CXX from the
-# concretized compiler).
+# gtest, hdf5 on PATH via the env's view). It does not set CC/CXX, since no
+# compiler is in the env's view; those come from the ENV lines above.
 RUN . ${SPACK_ROOT}/share/spack/setup-env.sh \
     && echo ". ${SPACK_ROOT}/share/spack/setup-env.sh" > /activate.sh \
     && spack env activate --sh ${SPACK_ENVIRONMENT_NAME} >> /activate.sh
