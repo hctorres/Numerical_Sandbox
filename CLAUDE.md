@@ -30,7 +30,12 @@ The repo ships three Spack env yamls under `spack/`:
 | `spack_container.yaml`     | the spack CI container build (`Dockerfile.ubuntu_llvm`) |
 | `spack_postprocess.yaml`   | local postprocessing / visualization env (`numerical_sandbox_postprocess`): Python + h5py + matplotlib, decoupled from the build/CI envs |
 
-Compilers: both build env yamls (`spack.yaml`, `spack_container.yaml`) prefer `llvm` (Clang) via Spack's `packages.c/cxx/fortran: prefer: llvm`. Activating an LLVM-based env does **not** auto-export `CXX`/`CC` (unlike GCC), so `build_and_run.sh` checks `CXX` is set; the local wrapper relies on the env's view/PATH putting `clang++` first, while the container Dockerfile bakes `CC=/usr/bin/clang-21` and `CXX=/usr/bin/clang++-21` directly.
+Compilers: `spack.yaml` uses spec groups (Spack ≥ 1.2). The `compiler` group holds the compiler on a line anchored `&compiler` (currently `llvm@22 ~lldb ~libomptarget`). The `apps` group `needs: [compiler]`, and its `override:` sets `packages: c/cxx: prefer: [*compiler]`, so every package Spack builds for `apps`, transitive dependencies included, is compiled with that compiler. Swapping the one anchored line (e.g. to `gcc@15`) moves the whole stack to the new compiler. Three constraints, each explained in the file's comments, are easy to undo by accident:
+- The preference must live in the group override. At top level it also applies to the `compiler` group, and LLVM gets built twice.
+- It must be `prefer`, not `require`. `require` fails to concretize on a machine with no LLVM installed yet.
+- The compiler spec must match a single installed compiler. If two match, `apps` may reuse packages built by the other.
+
+`spack_container.yaml` does not use groups and sets no compiler preference; its Dockerfile registers the apt `gcc-15`/`clang-21` with `spack compiler find`. Activating the local env exports `CC`/`CXX` from the group compiler's own run environment (LLVM's from the view, or an external gcc's), which is what `build_and_run.sh` checks for. The container env has no compiler group, so its Dockerfile bakes `CC=/usr/bin/clang-21` and `CXX=/usr/bin/clang++-21` directly.
 
 The Spack environment also supplies the hard build dependencies resolved at the top level: `GTest`, `HDF5` (C component), and `mdspan`. The `mdspan` package is the Kokkos reference impl (`mdspan@stable +stdheaders`); it ships the headers under `<experimental/mdspan>` but the public names live in `std::` (so the codebase writes `std::mdspan`, `std::dextents`, etc. and includes `<experimental/mdspan>`).
 
