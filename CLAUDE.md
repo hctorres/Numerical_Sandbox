@@ -58,9 +58,10 @@ Doxygen docs are gated by `DOXYGEN=1` read directly by `build_and_run.sh` — `D
 ```bash
 NSB_ROOT=/path/to/repo bash container_build_and_run.sh
 # Override image: bash container_build_and_run.sh --image <other-tag>
+# Override engine (default docker): bash container_build_and_run.sh --engine podman
 ```
 
-This runs `build_and_run.sh` inside `ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm` with the repo mounted read-only at `/workspace/Numerical-Sandbox`. The build dir lives in container tmpfs and is discarded on exit.
+This runs `build_and_run.sh` inside `ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm` with the repo mounted read-only at `/workspace/Numerical-Sandbox`. The build dir lives in container tmpfs and is discarded on exit. `--engine <cmd>` accepts any OCI engine with a docker-compatible CLI (checked with `podman`); the image-build scripts (`spack/build_spack_docker_container.sh` and friends) still call `docker` directly.
 
 **Manual CMake workflow** (env already configured):
 

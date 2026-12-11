@@ -75,19 +75,21 @@ This work is primarily meant to be an exploratory demo. I often come across one 
    - `--env_name <name>` — activate a different Spack environment
      (default `numerical_sandbox`).
 
-## Build & run in a container (Docker)
+## Build & run in a container
 
-**Prerequisite:** [Docker](https://www.docker.com) installed and running.
+**Prerequisite:** An OCI-compatible container engine, such as Docker or Podman, installed.
 
 This mirrors what CI runs: it builds and tests inside the prebuilt Spack image
 (`ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm`, public on GHCR) with
 the repository mounted read-only. No local Spack or toolchain setup is needed —
-just Docker.
+just the container engine.
 
 ```bash
-bash container_build_and_run.sh
+bash container_build_and_run.sh                  # runs the image with docker
+bash container_build_and_run.sh --engine podman  # or with podman
 ```
 
 The build directory lives in the container and is discarded on exit. Pass
 `--debug` for a clean `Debug` rebuild with verbose output (`set -x`). Override the container image we run in with
-`--image <tag>`.
+`--image <tag>`. The engine defaults to `docker`; `--engine <cmd>` takes any
+engine with a docker-compatible CLI.

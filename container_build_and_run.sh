@@ -9,11 +9,13 @@
 # satisfied without extra setup.
 #
 # Usage:
-#   container_build_and_run.sh [--debug] [--image <tag>]
+#   container_build_and_run.sh [--debug] [--image <tag>] [--engine <cmd>]
 #
 # Flags:
-#   --image <tag>  Container image to build and test in
-#                  (default ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm).
+#   --image <tag>   Container image to build and test in
+#                   (default ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm).
+#   --engine <cmd>  Container engine to run the image with: any OCI engine with
+#                   a docker-compatible CLI, e.g. podman (default docker).
 ###############################################################################
 
 set -e
@@ -21,6 +23,7 @@ set -u
 
 debug=0
 image_tag="ghcr.io/hctorres/numerical-sandbox:ubuntu_spack_llvm"
+engine="docker"
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --debug)
@@ -35,13 +38,21 @@ while [[ $# -gt 0 ]]; do
             image_tag="$2"
             shift 2
             ;;
+        --engine)
+            if [[ $# -lt 2 ]]; then
+                echo "Error: --engine requires a value." >&2
+                exit 1
+            fi
+            engine="$2"
+            shift 2
+            ;;
         -h|--help)
-            grep '^# ' "$0" | head -10
+            grep '^# ' "$0" | head -12
             exit 0
             ;;
         *)
             echo "Error: unknown argument: $1" >&2
-            echo "Usage: $0 [--debug] [--image <tag>]" >&2
+            echo "Usage: $0 [--debug] [--image <tag>] [--engine <cmd>]" >&2
             exit 1
             ;;
     esac
@@ -68,8 +79,8 @@ if [[ ! -d "$NSB_ROOT" ]]; then
     exit 1
 fi
 
-if ! command -v docker &> /dev/null; then
-    echo "Error: docker command not found." >&2
+if ! command -v "$engine" &> /dev/null; then
+    echo "Error: container engine '$engine' not found. Install it, or choose another with --engine (e.g. --engine podman)." >&2
     exit 1
 fi
 
@@ -81,7 +92,7 @@ fi
 # Mount the repo read-only at /workspace/Numerical-Sandbox; the build directory
 # (~/nsb_build inside the container) lives in the container's tmpfs and is
 # discarded when the container exits.
-docker run --rm \
+"$engine" run --rm \
     -v "$NSB_ROOT":/workspace/Numerical-Sandbox:ro \
     -e NSB_ROOT=/workspace/Numerical-Sandbox \
     -e DOXYGEN="${DOXYGEN:-0}" \
